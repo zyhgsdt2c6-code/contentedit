@@ -421,7 +421,7 @@ def main():
                                                       ("/questions", "Questions"), ("/for-creators", "For wedding content creators"), ("/book", "Book")]))
     open(os.path.join(OUT, ".htaccess"), "w").write(
         "# Apache (Hostinger): HTTPS, clean addresses, private film pages kept out of search\n"
-        "# The source and notes for this site are in the repository, not for visitors.\nRedirectMatch 404 ^/(_source|CLAUDE\\.md|README\\.md|\\.git)(/|$)\n"
+        "# The source and notes for this site are in the repository, not for visitors.\nRedirectMatch 404 ^/(_source|CLAUDE\\.md|README\\.md|\\.git|\\.gitignore)(/|$)\n"
         "RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\n"
         "RewriteRule ^(.+)/$ /$1 [L,R=301]\n"
         "ErrorDocument 404 /404.html\n"

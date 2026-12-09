@@ -1,6 +1,6 @@
 # Apache (Hostinger): HTTPS, clean addresses, private film pages kept out of search
 # The source and notes for this site are in the repository, not for visitors.
-RedirectMatch 404 ^/(_source|CLAUDE\.md|README\.md|\.git)(/|$)
+RedirectMatch 404 ^/(_source|CLAUDE\.md|README\.md|\.git|\.gitignore)(/|$)
 RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
