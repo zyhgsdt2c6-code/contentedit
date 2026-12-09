@@ -1,0 +1,6 @@
+<Files "lib.php">
+  Require all denied
+</Files>
+<Files "config.php">
+  Require all denied
+</Files>

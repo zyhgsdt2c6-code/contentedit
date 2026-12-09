@@ -1,0 +1,28 @@
+# The Content Edit · contentedit.co.uk
+
+Adam Chetter's wedding content editing brand: couples' content-creator clips edited into one film. £149, under a week from complete footage. Run by Northern Education Videos Limited (13932342).
+
+## How this repository works
+- The top of the repository is the live website. Hostinger auto-deploys `main` into `public_html` for contentedit.co.uk.
+- `_source/` is where the site is made. Never edit the files at the top by hand: edit `_source`, then run `sh _source/publish.sh`, commit and push to `main`.
+- `.htaccess` returns 404 for `_source`, `CLAUDE.md` and `README.md`, so visitors never see them.
+- The design is also a design canvas artifact ("The Content Edit — Logo", slug f5219835-af85-4ea8-945b-c61c494bb096, page "Website"). `_source/design/*.dc.html` are copies of its `project/site/` pages: when a page changes, change both and keep them the same.
+- `_source/build.py` turns the design pages into plain HTML, with titles, descriptions, structured data, sitemap, robots.txt and llms.txt. `DOMAIN`, `PRICE`, `INSTAGRAM` and `TIKTOK` are set at the top.
+- `_source/api/`: the booking and contact form handlers (PHP), the Stripe webhook and the couple's private order page. Orders are JSON in `tce-orders/` beside `public_html`, never in the repository.
+
+## This repository is public
+- Nothing private goes in it: no keys, no Stripe webhook secret, no postal address, no orders.
+- Private settings live on the server in `tce-private.php`, beside `public_html`, and override `api/config.php`:
+  `<?php return ['stripe_webhook_secret' => 'whsec_...', 'usb_address' => "..."];`
+- Never show Adam's home address, phone number or personal email on the site.
+
+## Stripe (Northern Education Videos)
+- Payment Link £149: https://book.stripe.com/4gMbJ27TYaRycAR0368so03 (after payment: /booking/confirmed).
+- Webhook: https://contentedit.co.uk/api/stripe-webhook.php for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+
+## Look and copy
+- Loud and bright: pink #F0177A, yellow #FFE94A, cobalt #2D4BFF, black #111111. Oswald capitals for titles, Figtree text, Caveat Brush for handwritten words. Fonts are self-hosted in `assets/fonts`.
+- Text on pink is white. Big Oswald headings have line-height 1.1 or more, so lines never touch.
+- No framed boxes; full-width bands. Hand-drawn illustrations on every page (`_source/tools/ill.py`).
+- The site says "we". UK English, formal and friendly, sentences under 18 words, no cheesy or sales wording, no ellipses.
+- Stay positive about content creators. Turnaround is under a week from complete footage.

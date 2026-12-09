@@ -1,0 +1,25 @@
+User-agent: *
+Allow: /
+Disallow: /film/
+Disallow: /booking/
+Disallow: /api/
+Disallow: /thanks
+
+# AI search crawlers: allowed, so The Content Edit can appear in ChatGPT, Claude and Perplexity answers
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /film/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /film/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /film/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /film/
+
+Sitemap: https://contentedit.co.uk/sitemap.xml
