@@ -23,8 +23,13 @@ Adam Chetter's wedding content editing brand: couples' content-creator clips edi
 ## This repository is public
 - Nothing private goes in it: no keys, no Stripe webhook secret, no postal address, no orders.
 - Private settings live on the server in `tce-private.php`, beside `public_html`, and override `api/config.php`:
-  `<?php return ['stripe_webhook_secret' => 'whsec_...', 'usb_address' => "...", 'admin_password' => '...', 'dropbox_app_key' => '...', 'dropbox_app_secret' => '...'];`
+  `<?php return ['stripe_webhook_secret' => 'whsec_...', 'usb_address' => "...", 'admin_password' => '...', 'dropbox_app_key' => '...', 'dropbox_app_secret' => '...', 'smtp_user' => '...', 'smtp_pass' => '...'];`
 - Never show Adam's home address, phone number or personal email on the site.
+
+## Email (found 22 Dec 2026)
+- contentedit.co.uk's DNS had a null MX ("0 .") and SPF "v=spf1 -all", so the site's mail was refused and hello@ couldn't receive.
+- Fix: add contentedit.co.uk to Adam's Google Workspace (info@adamchettervideo.com) with hello@contentedit.co.uk as an address on it; in Hostinger DNS replace the null MX with Google's (`smtp.google.com`, priority 1) and the SPF with `v=spf1 include:_spf.google.com ~all`; add hello@ to Gmail's "Send mail as".
+- The site then sends through Gmail: `smtp_user` (info@adamchettervideo.com) and `smtp_pass` (a Google app password) in tce-private.php (`mail_out()` in lib.php; without them it uses PHP mail()). From is `from_email`, hello@contentedit.co.uk.
 
 ## Stripe (Northern Education Videos)
 - Payment Link £149: https://book.stripe.com/4gMbJ27TYaRycAR0368so03 (after payment: /booking/confirmed).

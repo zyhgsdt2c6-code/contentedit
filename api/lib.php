@@ -35,7 +35,38 @@ function send_mail($to, $subject, $lines, $reply_to = '') {
     $headers = 'From: The Content Edit <' . $CFG['from_email'] . ">\r\n" .
                "Content-Type: text/plain; charset=UTF-8\r\n";
     if ($reply_to && valid_email($reply_to)) { $headers .= 'Reply-To: ' . $reply_to . "\r\n"; }
-    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+    return mail_out($to, $subject, $headers, $body);
+}
+
+// Sends through Gmail (smtp_user and smtp_pass, a Google app password, in tce-private.php) when set, else PHP mail().
+// The from_email must be a "Send mail as" address on that Gmail account.
+function mail_out($to, $subject, $headers, $body) {
+    global $CFG;
+    if (preg_match('/[\r\n]/', $to . $subject) || !valid_email($to)) return false;
+    $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    if (empty($CFG['smtp_user']) || empty($CFG['smtp_pass'])) return @mail($to, $subj, $body, $headers);
+    try {
+        $host = $CFG['smtp_host'] ?? 'smtp.gmail.com'; $port = (int)($CFG['smtp_port'] ?? 465);
+        $fp = @stream_socket_client(($port === 465 ? 'ssl://' : 'tcp://') . $host . ':' . $port, $en, $es, 20);
+        if (!$fp) throw new RuntimeException("Can't reach the mail server: $es");
+        stream_set_timeout($fp, 20);
+        $read = function () use ($fp) { $out = ''; while (($l = fgets($fp, 515)) !== false) { $out .= $l; if (isset($l[3]) && $l[3] === ' ') break; } return $out; };
+        $cmd = function ($c, $ok) use ($fp, $read) { fwrite($fp, $c . "\r\n"); $r = $read(); if (!in_array((int)substr($r, 0, 3), $ok, true)) throw new RuntimeException('Mail server said: ' . trim($r)); return $r; };
+        $read();
+        $cmd('EHLO contentedit.co.uk', [250]);
+        if ($port !== 465 && empty($CFG['smtp_test_plain'])) { $cmd('STARTTLS', [220]); stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT); $cmd('EHLO contentedit.co.uk', [250]); }
+        $cmd('AUTH LOGIN', [334]); $cmd(base64_encode($CFG['smtp_user']), [334]); $cmd(base64_encode($CFG['smtp_pass']), [235]);
+        $cmd('MAIL FROM:<' . $CFG['from_email'] . '>', [250]); $cmd("RCPT TO:<$to>", [250, 251]); $cmd('DATA', [354]);
+        $msg = "To: <$to>\r\nSubject: $subj\r\nDate: " . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . "@contentedit.co.uk>\r\n" . rtrim($headers, "\r\n") . "\r\n\r\n"
+             . preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $body));
+        fwrite($fp, $msg . "\r\n.\r\n");
+        $r = $read(); if ((int)substr($r, 0, 3) !== 250) throw new RuntimeException('Mail server said: ' . trim($r));
+        $cmd('QUIT', [221]); fclose($fp);
+        return true;
+    } catch (Throwable $e) {
+        error_log('The Content Edit email failed: ' . $e->getMessage());
+        return false;
+    }
 }
 
 // ---- Orders ----
@@ -170,7 +201,7 @@ function send_html_mail($to, $subject, $html, $text, $reply_to = '') {
     $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text))
           . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html))
           . "--$b--\r\n";
-    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+    return mail_out($to, $subject, $headers, $body);
 }
 
 // The couple's "you're booked in" email, sent once Stripe confirms payment.

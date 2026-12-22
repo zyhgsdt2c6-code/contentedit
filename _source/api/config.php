@@ -6,7 +6,7 @@ return [
     // Where bookings and enquiries are emailed.
     'to_email'   => 'hello@[YOUR-DOMAIN]',
     // The address the emails come from (a mailbox on the same domain, set up in Hostinger).
-    'from_email' => 'no-reply@[YOUR-DOMAIN]',
+    'from_email' => 'hello@[YOUR-DOMAIN]',
     // Stripe Payment Link for the edit (Northern Education Videos Ltd, £149).
     'stripe_payment_link' => 'https://book.stripe.com/4gMbJ27TYaRycAR0368so03',
     // Its id: the Northern Education Videos account also takes other brands' payments, which the webhook ignores.
