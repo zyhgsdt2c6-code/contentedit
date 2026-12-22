@@ -12,7 +12,7 @@ Adam Chetter's wedding content editing brand: couples' content-creator clips edi
 
 ## Film delivery (Dropbox, not Bunny: low ticket price)
 - Finished films go in Dropbox › The Content Edit › Films › `<ref> - <names>` (made when the couple pays, or with "Make Dropbox folder" in the admin). Every MP4/MOV/M4V in it is listed.
-- `api/film.php?r=&t=` is the couple's private film page ("Private film page" on the canvas): plays each film from a 4-hour Dropbox link, lists every file with its length (read by the browser) and size, a Download button each, downloads open for `download_months` (12) after release, one change request within `change_days` (14).
+- `api/film.php?r=&t=` is the couple's private film page ("Private film page" on the canvas): plays each film from a 4-hour Dropbox link, lists every file with its length (read by the browser) and size, a Download button each, files stored and downloadable for `download_months` (6) after release, one change request within `change_days` (14).
 - `api/admin.php` (password `admin_password` in tce-private.php): orders, footage links, folder, films found, Release (emails "Your film is ready"), send again, reopen changes.
 - `api/dropbox-connect.php` links Dropbox once (app key/secret in tce-private.php; refresh token saved in `tce-orders/.dropbox.json`).
 - Dropbox's paid-plan sharing limit is 1 TB a day across the whole account; going over pauses all of Adam's Dropbox links for 24 hours. Move to Bunny if volume grows.

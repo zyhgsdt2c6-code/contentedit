@@ -414,7 +414,7 @@ def main():
         "# The Content Edit\n\n> Wedding film editing for couples across the UK. We edit the original footage from a couple's wedding "
         "content creator into one wedding film, in under a week from complete footage.\n\n"
         f"- Price: one fixed price of {PRICE}, paid when you book\n- Turnaround: under a week from complete footage\n"
-        "- Included: one main film, vows and speeches with their original sound, a 16:9 MP4 to download for 12 months, one round of small changes\n"
+        "- Included: one main film, vows and speeches with their original sound, a 16:9 MP4 to download, with files stored for 6 months, one round of small changes\n"
         "- Portrait clips are kept between black sides, never cropped\n- Footage: sent by WeTransfer or Dropbox link, or posted on a USB stick\n"
         "- Full refund if the footage can't be used\n- Run by Northern Education Videos Limited\n\n## Pages\n\n"
         + "".join(f"- [{t}]({DOMAIN}{p})\n" for p, t in [("/", "Home"), ("/how-it-works", "How it works"), ("/examples", "Examples"),

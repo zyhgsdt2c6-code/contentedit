@@ -89,7 +89,7 @@ if ($gone) {
     $body .= '</ul>'
       . (count($films) > 1 ? '<p class="small">' . count($films) . ' films, ' . h(nice_size($total)) . ' in all. Download each one to keep it.</p>' : '')
       . '<p class="small">On an iPhone, if the film opens instead of saving, tap Share, then Save Video.</p></div>'
-      . '<dl class="dates"><div><dt>Download available until</dt><dd>' . h(uk_date($until)) . '</dd></div>'
+      . '<dl class="dates"><div><dt>Files stored and downloadable until</dt><dd>' . h(uk_date($until)) . '</dd></div>'
       . '<div><dt>Small changes can be requested until</dt><dd>' . h(uk_date($chUntil)) . '</dd></div></dl></div>';
 
     // Request a change

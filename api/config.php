@@ -23,8 +23,8 @@ return [
     'dropbox_app_key' => '',
     'dropbox_app_secret' => '',
     'admin_password' => '',
-    // How long downloads stay open after release, and how long the one round of changes stays open.
-    'download_months' => 12,
+    // How long files are stored (and downloads stay open) after release, and how long the one round of changes stays open.
+    'download_months' => 6,
     'change_days' => 14,
     // The version of the booking terms on the site today; saved with each booking.
     'terms_version' => '2026-12',
