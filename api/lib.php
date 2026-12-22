@@ -212,13 +212,29 @@ function paid_email($o) {
 }
 
 // The couple's "Your film is ready" email, sent when Adam presses Release in the admin page.
-function ready_email($o, $count) {
+// What was done to the film: Adam ticks these when he emails the couple.
+const FILM_DONE = [
+    'order' => 'Every clip put in the order of the day',
+    'colour' => 'Colour matched across phones and cameras',
+    'sound' => 'Sound levelled so voices are clear',
+    'trim' => 'Shaky and blurred moments trimmed out',
+    'vertical' => 'Upright phone clips framed for a TV screen',
+    'speeches' => 'Vows and speeches kept in full',
+    'title' => 'Title with your names and wedding date',
+    'music' => 'Music added',
+    'couple' => 'A separate couple film made',
+];
+function ready_email($o, $count, $note = '', $done = []) {
+    $done = array_values(array_filter(array_map(function ($k) { return FILM_DONE[$k] ?? null; }, (array)$done)));
+    $note = trim($note);
     $first = h($o['names'][0]) . ' and ' . h($o['names'][1]);
     $T = "font-family:Oswald,'Arial Narrow',Impact,Arial,sans-serif;font-weight:700;text-transform:uppercase;";
     $films = $count > 1 ? "Your $count films are" : 'Your film is';
     $link = film_link($o); $dl = uk_date(download_until($o)); $ch = uk_date(changes_until($o));
     $inner = '<p style="margin:0 0 16px">Hi ' . $first . ',</p>'
       . '<p style="margin:0 0 16px">' . $films . ' ready to watch. Every clip from your day is now in one place, in the order it happened.</p>'
+      . ($note !== '' ? '<p style="margin:0 0 16px;padding:14px 18px;background:#FFF6C9;border-left:4px solid #F0177A">' . nl2br(h($note)) . '</p>' : '')
+      . ($done ? '<h2 style="' . $T . 'font-size:26px;line-height:1.1;margin:0 0 10px;color:#111">What we did</h2><table role="presentation" style="margin:0 0 18px;border-collapse:collapse">' . implode('', array_map(function ($d) { return '<tr><td style="padding:3px 10px 3px 0;vertical-align:top;color:#F0177A;font-weight:700">&#10003;</td><td style="padding:3px 0">' . h($d) . '</td></tr>'; }, $done)) . '</table>' : '')
       . '<p style="margin:0 0 16px">Find a free evening, get comfortable on the sofa and press play together.</p>'
       . email_button($link, $count > 1 ? 'Watch your films' : 'Watch your film')
       . '<h2 style="' . $T . 'font-size:26px;line-height:1.1;margin:0 0 10px;color:#2D4BFF">Keep a copy</h2>'
@@ -228,6 +244,8 @@ function ready_email($o, $count) {
       . '<p style="margin:0 0 16px">Once you\'ve watched it, which moment did you enjoy seeing again most? Just reply and tell us.</p>'
       . '<p style="margin:0 0 22px">Enjoy the film,<br><strong>The Content Edit</strong></p>';
     $text = "Hi {$o['names'][0]} and {$o['names'][1]},\n\n$films ready to watch. Every clip from your day is now in one place, in the order it happened.\n\n"
+      . ($note !== '' ? "$note\n\n" : '')
+      . ($done ? "WHAT WE DID\n" . implode('', array_map(function ($d) { return "- $d\n"; }, $done)) . "\n" : '')
       . "Find a free evening, get comfortable on the sofa and press play together.\n\nWatch here: $link\n\n"
       . "KEEP A COPY\nWe store your files for 6 months. You can download from the same page until $dl, so please save a copy somewhere safe before then.\n\n"
       . "SMALL CHANGES\nOne round of small changes is included until $ch. You'll find the \"Request a change\" box on your film page.\n\n"

@@ -84,6 +84,8 @@ h3{font:700 18px/1.2 Oswald,Impact,sans-serif;text-transform:uppercase;letter-sp
 .list{list-style:none;margin:0;padding:0}.list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #E4DED6;font-size:15px}.list li:last-child{border-bottom:0}
 .list li.film{display:block;padding:12px 0}.fl b{font-size:16px;margin-right:8px}.fl span{display:block;font-size:13px;color:#777}.main{font-style:normal;font-size:12px;font-weight:700;background:#FFE94A;padding:2px 8px;text-transform:uppercase}
 .fname{display:flex;gap:8px;margin:8px 0 0;flex-wrap:wrap}.fname input{flex:1 1 200px;font:inherit;font-size:15px;padding:8px 10px;border:2px solid #111}.li-btn{margin-top:6px}
+.mailform{flex:1 1 100%;display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-bottom:6px}.donebox{border:2px solid #E4DED6;padding:10px 14px 12px;margin:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 18px}.donebox legend{font-size:14px;font-weight:700;padding:0 6px}.mailform .donebox label{font-weight:400;font-size:15px;display:flex;gap:8px;align-items:center}
+.mailform>label{width:100%;font-size:14px;font-weight:700}.mailform>label textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;font-size:15px;padding:10px 12px;border:2px solid #111;resize:vertical}
 .list li.film form{display:inline-flex;margin-top:8px}.list li.film .fname{display:flex}
 .list a{font-weight:700;overflow-wrap:anywhere}.list span{color:#666;white-space:nowrap}
 .muted{margin:0;color:#666;font-size:15px}

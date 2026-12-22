@@ -54,7 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($do === 'release') { $o['status'] = 'delivered'; $o['delivered_at'] = date('c'); }
         $o['films_cache'] = $films;
         order_save($o);
-        [$html, $text] = ready_email($o, count($films));
+        $done = array_values(array_intersect(array_keys(FILM_DONE), (array)($_POST['done'] ?? [])));
+        $o['film_done'] = $done; order_save($o);
+        [$html, $text] = ready_email($o, count($films), field('note', 2000), $done);
         $sent = send_html_mail($o['email'], (count($films) > 1 ? 'Your films are ready' : 'Your film is ready') . ": {$o['ref']}", $html, $text);
         back(($do === 'release' ? "$who's film email is sent. " : 'Email sent again. ') . ($sent ? 'The couple has been emailed.' : 'The email did not send: please send them the film page link.'));
     }
@@ -194,11 +196,21 @@ foreach ($orders as $o) {
     $btns = '';
     if ($st === 'awaiting payment') { if (!empty($o['source'])) $btns .= $form('markpaid', 'Mark as paid and email the couple', 'pink'); }
     else {
-        if ($st !== 'delivered' && $films) $btns .= $form('release', 'Email the couple: ' . (count($films) > 1 ? 'your films are' : 'your film is') . ' ready', 'pink', 'Email ' . $o['names'][0] . ' and ' . $o['names'][1] . ' now to say their film is ready?');
+        $mail = function ($do, $label, $cls) use ($o, $csrf, $all) {
+            return '<form method="post" class="mailform" onsubmit="return confirm(\'' . h('Email ' . $o['names'][0] . ' and ' . $o['names'][1] . ' now?') . '\')"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="ref" value="' . h($o['ref']) . '">'
+              . ($all ? '<input type="hidden" name="all" value="1">' : '')
+              . '<fieldset class="donebox"><legend>What was done to the film (ticked ones go in the email)</legend>' . implode('', array_map(function ($k) use ($o) {
+                    $on = isset($o['film_done']) ? in_array($k, $o['film_done'], true) : !in_array($k, ['music', 'couple'], true);
+                    return '<label><input type="checkbox" name="done[]" value="' . $k . '"' . ($on ? ' checked' : '') . '> ' . h(FILM_DONE[$k]) . '</label>';
+                }, array_keys(FILM_DONE))) . '</fieldset>'
+              . '<label>Add a note to the email (optional)<textarea name="note" rows="3" maxlength="2000" placeholder="For example: The couple film is a little extra from us."></textarea></label>'
+              . '<button class="btn ' . $cls . '" name="do" value="' . $do . '">' . h($label) . '</button></form>';
+        };
+        if ($st !== 'delivered' && $films) $btns .= $mail('release', 'Email the couple: ' . (count($films) > 1 ? 'your films are' : 'your film is') . ' ready', 'pink');
         if (in_array($st, ['paid', 'footage sent'], true)) $btns .= $form('editing', 'Mark as editing', $films ? 'line' : '');
         if (!$hasFolder) $btns .= $form('folder', 'Make Dropbox folder', 'line');
         if ($st === 'delivered') {
-            $btns .= $form('resend', 'Send film email again', 'line');
+            $btns .= $mail('resend', 'Send film email again', 'line');
             if (!empty($o['change_request'])) $btns .= $form('reopen', 'Open the change box again', 'line');
         }
     }
