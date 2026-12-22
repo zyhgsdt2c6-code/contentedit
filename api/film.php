@@ -24,24 +24,6 @@ $until = download_until($o);
 $chUntil = changes_until($o);
 $self = film_link($o) . (strpos(film_link($o), '?') === false ? '?' : '&') . 'x=1';
 
-// The one round of changes.
-$note = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !is_spam()) {
-    $txt = field('changes', 4000);
-    if (!empty($o['change_request'])) $note = 'Your changes have already been sent.';
-    elseif (time() > $chUntil) $note = 'The time for changes has passed. Please reply to your film email if something is wrong.';
-    elseif (mb_strlen($txt) < 5) $note = 'Please tell us what you would like changed.';
-    else {
-        $o['change_request'] = ['text' => $txt, 'at' => date('c')];
-        order_save($o);
-        send_mail($CFG['to_email'], "Change request: {$o['ref']}, $names", [
-            "Reference: {$o['ref']}", "Names: $names", "Email: {$o['email']}", '', 'Their changes:', $txt, '',
-            'Admin: ' . rtrim($CFG['site_url'], '/') . '/api/admin.php',
-        ], $o['email']);
-        header('Location: ' . $self . '&sent=1#changes');
-        exit;
-    }
-}
 
 $gone = !empty($o['films_at']) && time() > $until;
 $films = [];
@@ -91,26 +73,8 @@ if ($gone) {
     $body .= '</ul>'
       . (count($films) > 1 ? '<p class="small">' . count($films) . ' films, ' . h(nice_size($total)) . ' in all. Download each one to keep it.</p>' : '')
       . '<p class="small">On an iPhone, if the film opens instead of saving, tap Share, then Save Video.</p></div>'
-      . '<dl class="dates"><div><dt>Files stored and downloadable until</dt><dd>' . h(uk_date($until)) . '</dd></div>'
-      . '<div><dt>Small changes can be requested until</dt><dd>' . h(uk_date($chUntil)) . '</dd></div></dl></div>';
+      . '<dl class="dates"><div><dt>Files stored and downloadable until</dt><dd>' . h(uk_date($until)) . '</dd></div></dl></div>';
 
-    // Request a change
-    $body .= '<section id="changes" class="changes">';
-    if (!empty($o['change_request'])) {
-        $body .= '<h2>Your changes</h2><p class="ok">' . (isset($_GET['sent']) ? 'Thank you, we have your changes. We\'ll email you when the new version is here.' : 'Sent on ' . h(uk_date(strtotime($o['change_request']['at']))) . '. We\'ll email you when the new version is here.') . '</p>'
-          . '<blockquote>' . nl2br(h($o['change_request']['text'])) . '</blockquote>';
-    } elseif (time() > $chUntil) {
-        $body .= '<h2>Request a change</h2><p>The time for changes closed on ' . h(uk_date($chUntil)) . '.</p>';
-    } else {
-        $body .= '<details' . ($note ? ' open' : '') . '><summary>Request a change</summary><div>'
-          . '<p>One round of small changes is included, such as a spelling correction or a swapped clip. Please list everything together, as this can only be sent once.</p>'
-          . ($note ? '<p class="err" role="alert">' . h($note) . '</p>' : '')
-          . '<form method="post" action="/api/film.php"><input type="hidden" name="r" value="' . h($o['ref']) . '"><input type="hidden" name="t" value="' . h($o['token']) . '">'
-          . '<div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>'
-          . '<label for="changes-box">Your changes</label><textarea id="changes-box" name="changes" rows="5" required></textarea>'
-          . '<button type="submit" class="send">Send my changes</button></form></div></details>';
-    }
-    $body .= '</section>';
 }
 $art = is_file(__DIR__ . '/film-art.svg') ? file_get_contents(__DIR__ . '/film-art.svg') : '';
 $body .= '<div class="art">' . $art . '</div>'

@@ -222,7 +222,6 @@ foreach ($orders as $o) {
         if (!$hasFolder) $btns .= $form('folder', 'Make Dropbox folder', 'line');
         if ($st === 'delivered') {
             $btns .= $mail('resend', 'Send film email again', 'line');
-            if (!empty($o['change_request'])) $btns .= $form('reopen', 'Open the change box again', 'line');
         }
     }
     $btns .= $form('remove', 'Remove order', 'ghost', 'Remove this order from the list? Its Dropbox folder and films stay in Dropbox.');

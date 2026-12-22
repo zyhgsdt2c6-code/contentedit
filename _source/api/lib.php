@@ -270,8 +270,6 @@ function ready_email($o, $count, $note = '', $done = []) {
       . email_button($link, $count > 1 ? 'Watch your films' : 'Watch your film')
       . '<h2 style="' . $T . 'font-size:26px;line-height:1.1;margin:0 0 10px;color:#2D4BFF">Keep a copy</h2>'
       . '<p style="margin:0 0 16px">We store your files for 6 months. You can download ' . ($count > 1 ? 'every film' : 'your film') . ' from the same page until <strong>' . $dl . '</strong>, so please save a copy somewhere safe before then.</p>'
-      . '<h2 style="' . $T . 'font-size:26px;line-height:1.1;margin:0 0 10px;color:#F0177A">Small changes</h2>'
-      . '<p style="margin:0 0 16px">One round of small changes is included until <strong>' . $ch . '</strong>. You\'ll find the "Request a change" box on your film page.</p>'
       . '<p style="margin:0 0 16px">Once you\'ve watched it, which moment did you enjoy seeing again most? Just reply and tell us.</p>'
       . '<p style="margin:0 0 22px">Enjoy the film,<br><strong>The Content Edit</strong></p>';
     $text = "Hi {$o['names'][0]} and {$o['names'][1]},\n\n$films ready to watch. Every clip from your day is now in one place, in the order it happened.\n\n"
@@ -279,7 +277,6 @@ function ready_email($o, $count, $note = '', $done = []) {
       . ($done ? "WHAT WE DID\n" . implode('', array_map(function ($d) { return "- $d\n"; }, $done)) . "\n" : '')
       . "Find a free evening, get comfortable on the sofa and press play together.\n\nWatch here: $link\n\n"
       . "KEEP A COPY\nWe store your files for 6 months. You can download from the same page until $dl, so please save a copy somewhere safe before then.\n\n"
-      . "SMALL CHANGES\nOne round of small changes is included until $ch. You'll find the \"Request a change\" box on your film page.\n\n"
       . "Once you've watched it, which moment did you enjoy seeing again most? Just reply and tell us.\n\nEnjoy the film,\nThe Content Edit\n";
     return [email_html(($count > 1 ? 'Your films are' : 'Your film is') . " ready to watch, {$o['names'][0]} and {$o['names'][1]}.", $count > 1 ? 'Your films are ready' : 'Your film is ready', $inner), $text];
 }
