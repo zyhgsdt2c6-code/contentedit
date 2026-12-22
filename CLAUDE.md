@@ -31,6 +31,7 @@ Adam Chetter's wedding content editing brand: couples' content-creator clips edi
 - Fix: add contentedit.co.uk to Adam's Google Workspace (info@adamchettervideo.com) with hello@contentedit.co.uk as an address on it; in Hostinger DNS replace the null MX with Google's (`smtp.google.com`, priority 1) and the SPF with `v=spf1 include:_spf.google.com ~all`; add hello@ to Gmail's "Send mail as".
 - The site then sends through Gmail: `smtp_user` (info@adamchettervideo.com) and `smtp_pass` (a Google app password) in tce-private.php (`mail_out()` in lib.php; without them it uses PHP mail()). From is `from_email`, hello@contentedit.co.uk.
 
+- DKIM on (22 Dec 2026): Google Admin › Gmail › Authenticate email for contentedit.co.uk, TXT `google._domainkey` in Hostinger. DMARC is p=none.
 - Gmail signature for hello@: `api/signature.html` (contentedit.co.uk/api/signature.html, noindex), with a Copy button.
 
 ## Stripe (Northern Education Videos)
