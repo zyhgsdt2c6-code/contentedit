@@ -215,14 +215,14 @@ function paid_email($o) {
 // What was done to the film: Adam ticks these when he emails the couple.
 const FILM_DONE = [
     'order' => 'Every clip put in the order of the day',
-    'colour' => 'Colour matched across phones and cameras',
-    'sound' => 'Sound levelled so voices are clear',
-    'trim' => 'Shaky and blurred moments trimmed out',
-    'vertical' => 'Upright phone clips framed for a TV screen',
-    'speeches' => 'Vows and speeches kept in full',
-    'title' => 'Title with your names and wedding date',
+    'trim' => 'Shaky starts and ends trimmed from each clip',
+    'unusable' => 'Unusable shots removed',
+    'crossfade' => 'Sound crossfaded between clips, so it flows when you listen',
+    'title' => 'Titles with your names',
     'music' => 'Music added',
     'couple' => 'A separate couple film made',
+    'slowmo' => 'Couple shots slowed into slow motion',
+    'drone' => 'Archive drone footage of your venue added',
 ];
 function ready_email($o, $count, $note = '', $done = []) {
     $done = array_values(array_filter(array_map(function ($k) { return FILM_DONE[$k] ?? null; }, (array)$done)));

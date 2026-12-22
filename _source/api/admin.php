@@ -200,7 +200,7 @@ foreach ($orders as $o) {
             return '<form method="post" class="mailform" onsubmit="return confirm(\'' . h('Email ' . $o['names'][0] . ' and ' . $o['names'][1] . ' now?') . '\')"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="ref" value="' . h($o['ref']) . '">'
               . ($all ? '<input type="hidden" name="all" value="1">' : '')
               . '<fieldset class="donebox"><legend>What was done to the film (ticked ones go in the email)</legend>' . implode('', array_map(function ($k) use ($o) {
-                    $on = isset($o['film_done']) ? in_array($k, $o['film_done'], true) : !in_array($k, ['music', 'couple'], true);
+                    $on = isset($o['film_done']) ? in_array($k, $o['film_done'], true) : in_array($k, ['order', 'trim', 'unusable', 'crossfade', 'title'], true);
                     return '<label><input type="checkbox" name="done[]" value="' . $k . '"' . ($on ? ' checked' : '') . '> ' . h(FILM_DONE[$k]) . '</label>';
                 }, array_keys(FILM_DONE))) . '</fieldset>'
               . '<label>Add a note to the email (optional)<textarea name="note" rows="3" maxlength="2000" placeholder="For example: The couple film is a little extra from us."></textarea></label>'
