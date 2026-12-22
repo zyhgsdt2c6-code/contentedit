@@ -9,6 +9,8 @@ return [
     'from_email' => 'no-reply@contentedit.co.uk',
     // Stripe Payment Link for the edit (Northern Education Videos Ltd, £149).
     'stripe_payment_link' => 'https://book.stripe.com/4gMbJ27TYaRycAR0368so03',
+    // Its id: the Northern Education Videos account also takes other brands' payments, which the webhook ignores.
+    'stripe_payment_link_id' => 'plink_1UihUsKFXIq1Qn5ZQXZCLoU6',
     // Stripe webhook signing secret (starts whsec_). Leave empty here: it goes in tce-private.php,
     // beside public_html on the server, as  <?php return ['stripe_webhook_secret' => 'whsec_...'];
     'stripe_webhook_secret' => '',

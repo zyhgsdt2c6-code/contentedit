@@ -35,6 +35,9 @@ $s = $event['data']['object'] ?? [];
 if (($s['payment_status'] ?? '') !== 'paid') done(200, 'Not paid yet');
 
 $ref = (string)($s['client_reference_id'] ?? '');
+// The same Stripe account takes The Guest Gallery, Guest Voices and My Life Story payments: only act on ours.
+$ours = preg_match('/^TCE-\d{5}$/', $ref) || (($s['payment_link'] ?? '') === $CFG['stripe_payment_link_id']);
+if (!$ours) done(200, 'Not The Content Edit');
 $o = order_load($ref);
 $amount = isset($s['amount_total']) ? '£' . number_format($s['amount_total'] / 100, 2) : '';
 $payer = $s['customer_details']['email'] ?? '';
