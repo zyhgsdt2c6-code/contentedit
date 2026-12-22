@@ -64,6 +64,9 @@ h2{font:700 24px/1.1 Oswald,Impact,sans-serif;text-transform:uppercase;margin:0}
 .ok{background:#1F9D55;color:#fff;border-radius:10px;padding:12px 16px;font-weight:700}
 .change{background:#FFF0F7;border-left:4px solid #F0177A;padding:10px 14px;margin-top:12px;white-space:pre-wrap}
 code{background:#eee;padding:1px 5px;border-radius:4px}
+.add summary{list-style:none;display:inline-block}.add summary::-webkit-details-marker{display:none}.add[open] summary{margin-bottom:16px}
+.addform{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 18px}.addform label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.addform input,.addform select{font:inherit;font-weight:400;padding:10px 12px;border:2px solid #111;border-radius:10px;background:#fff}.addform .wide{grid-column:1/-1}.addform .tick{flex-direction:row;align-items:center;gap:10px;font-weight:400}.addform .tick input{width:20px;height:20px}
 .signin{max-width:360px}.signin input{width:100%;font:inherit;padding:12px 14px;border:2px solid #111;border-radius:10px;margin:6px 0 14px}
 </style></head><body><div class="top"><b>The Content <i>Edit</i></b>' . (admin_ok() ? '<span><a href="/api/admin.php">Orders</a> · <a href="/api/admin.php?out=1">Sign out</a></span>' : '') . '</div><main><h1>' . h($title) . '</h1>' . $body . '</main></body></html>';
 }
