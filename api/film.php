@@ -18,20 +18,6 @@ if (!$o || empty($o['token']) || !hash_equals($o['token'], $tok)) {
     exit;
 }
 $released = ($o['status'] ?? '') === 'delivered' && !empty($o['delivered_at']);
-// Adam, signed in to the admin, sees the films before release (a preview the couple can't see).
-$preview = false;
-if (!$released && isset($_COOKIE['tce_admin'])) { require_once __DIR__ . '/admin-auth.php'; $preview = admin_ok(); }
-if (!$released && !$preview) {
-    // Before release: just the viewing page, waiting for the film.
-    $body = '<div class="still soon"><span>Your film will play here</span></div>'
-      . '<h1 class="top">' . h($o['names'][0] . ' and ' . $o['names'][1]) . '</h1>'
-      . '<p class="lead">We\'re making your film now. We\'ll email you as soon as it\'s ready to watch here.</p>';
-    $art = is_file(__DIR__ . '/film-art.svg') ? file_get_contents(__DIR__ . '/film-art.svg') : '';
-    $body .= '<div class="art">' . $art . '</div><p class="foot">Any questions? Write to <a href="mailto:' . h($CFG['to_email']) . '">' . h($CFG['to_email']) . '</a>.</p>';
-    film_page('Your wedding film', $o['names'][0] . ' and ' . $o['names'][1], $body);
-    exit;
-}
-if (!$released) $o['delivered_at'] = date('c'); // preview only: dates as if released today (never saved)
 
 $names = $o['names'][0] . ' and ' . $o['names'][1];
 $until = download_until($o);
@@ -40,7 +26,7 @@ $self = film_link($o) . (strpos(film_link($o), '?') === false ? '?' : '&') . 'x=
 
 // The one round of changes.
 $note = '';
-if ($released && $_SERVER['REQUEST_METHOD'] === 'POST' && !is_spam()) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !is_spam()) {
     $txt = field('changes', 4000);
     if (!empty($o['change_request'])) $note = 'Your changes have already been sent.';
     elseif (time() > $chUntil) $note = 'The time for changes has passed. Please reply to your film email if something is wrong.';
@@ -57,10 +43,11 @@ if ($released && $_SERVER['REQUEST_METHOD'] === 'POST' && !is_spam()) {
     }
 }
 
-$gone = time() > $until;
+$gone = !empty($o['films_at']) && time() > $until;
 $films = [];
 if (!$gone) {
     $list = dbx_films(dbx_order_folder($o));
+    if ($list !== null) $list = films_ordered($o, $list);
     if ($list === null) $list = $o['films_cache'] ?? []; // Dropbox busy: use the last list we had
     else { $o['films_cache'] = $list; }
     $links = $o['links'] ?? [];
@@ -73,30 +60,32 @@ if (!$gone) {
         if ($l) $films[] = $f + ['url' => $l['url']];
     }
     $o['links'] = $links;
-    if ($preview) { $keep = order_load($o['ref']); $keep['links'] = $links; $keep['films_cache'] = $o['films_cache'] ?? []; order_save($keep); }
-    else order_save($o);
+    if ($films && empty($o['films_at'])) $o['films_at'] = date('c');
+    order_save($o);
 }
 
 $C = "font-family:Oswald,Impact,sans-serif;font-weight:700;text-transform:uppercase";
-$body = $preview ? '<p class="prev">Preview: only you can see the films. The couple sees them once you press Release in the admin.</p>' : '';
+$body = '';
 if ($gone) {
     $body .= '<div class="still"><span>Downloads closed on ' . h(uk_date($until)) . '</span></div>'
       . '<h1>' . h($names) . '</h1><p class="lead">This page has now closed. If you need a copy of your film, reply to your film email.</p>';
 } elseif (!$films) {
-    $body .= '<div class="still"><span>Your film is on its way</span></div>'
-      . '<h1>' . h($names) . '</h1><p class="lead">We\'re just getting your film ready to play. Please try again in a few minutes.</p>';
+    // No films in Dropbox yet: the page waits for them.
+    $body .= '<div class="still soon"><span>Your film will play here</span></div>'
+      . '<h1 class="top">' . h($names) . '</h1>'
+      . '<p class="lead">We\'re making your film now. We\'ll email you as soon as it\'s ready to watch here.</p>';
 } else {
     $first = $films[0];
     $body .= '<video id="player" class="player" controls playsinline preload="metadata" src="' . h($first['url']) . '#t=0.1"></video>'
-      . '<p class="now">Now playing: <b id="nowname">' . h(film_title($first['name'])) . '</b></p>'
+      . '<p class="now">Now playing: <b id="nowname">' . h(film_label($o, $first)) . '</b></p>'
       . '<div class="cols"><div class="main"><h1>' . h($names) . '</h1>'
       . '<p class="lead">' . (count($films) > 1 ? 'Your wedding films are ready.' : 'Your wedding film is ready.') . ' We hope you enjoy watching together.</p>'
       . '<h2>' . (count($films) > 1 ? 'Your ' . count($films) . ' films' : 'Your film') . '</h2><ul class="films">';
     $total = 0;
     foreach ($films as $i => $f) {
         $total += $f['size'];
-        $body .= '<li data-src="' . h($f['url']) . '" data-name="' . h(film_title($f['name'])) . '"' . ($i === 0 ? ' class="on"' : '') . '>'
-          . '<div class="fi"><b>' . h(film_title($f['name'])) . '</b><span><i class="len">Length …</i> · ' . h(nice_size($f['size'])) . ' · MP4</span></div>'
+        $body .= '<li data-src="' . h($f['url']) . '" data-name="' . h(film_label($o, $f)) . '"' . ($i === 0 ? ' class="on"' : '') . '>'
+          . '<div class="fi"><b>' . h(film_label($o, $f)) . '</b><span><i class="len">Length …</i> · ' . h(nice_size($f['size'])) . ' · MP4</span></div>'
           . '<div class="fb"><button type="button" class="play">Play</button>'
           . '<a class="dl" href="' . h($f['url']) . '" download="' . h($f['name']) . '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 V11 M3.5 6.5 L8 11 L12.5 6.5 M2 15 H14" fill="none" stroke="#FFFFFF" stroke-width="1.6"/></svg>Download</a></div></li>';
     }
@@ -107,7 +96,6 @@ if ($gone) {
       . '<div><dt>Small changes can be requested until</dt><dd>' . h(uk_date($chUntil)) . '</dd></div></dl></div>';
 
     // Request a change
-    if (!$preview) {
     $body .= '<section id="changes" class="changes">';
     if (!empty($o['change_request'])) {
         $body .= '<h2>Your changes</h2><p class="ok">' . (isset($_GET['sent']) ? 'Thank you, we have your changes. We\'ll email you when the new version is here.' : 'Sent on ' . h(uk_date(strtotime($o['change_request']['at']))) . '. We\'ll email you when the new version is here.') . '</p>'
@@ -124,11 +112,10 @@ if ($gone) {
           . '<button type="submit" class="send">Send my changes</button></form></div></details>';
     }
     $body .= '</section>';
-    }
 }
 $art = is_file(__DIR__ . '/film-art.svg') ? file_get_contents(__DIR__ . '/film-art.svg') : '';
 $body .= '<div class="art">' . $art . '</div>'
-  . '<p class="foot">Please keep a copy of your film somewhere safe. Any questions? Reply to your film email, or write to <a href="mailto:' . h($CFG['to_email']) . '">' . h($CFG['to_email']) . '</a>.</p>';
+  . '<p class="foot">' . ($films ? 'Please keep a copy of your film somewhere safe. ' : '') . 'Any questions? ' . ($films ? 'Reply to your film email, or w' : 'W') . 'rite to <a href="mailto:' . h($CFG['to_email']) . '">' . h($CFG['to_email']) . '</a>.</p>';
 
 film_page('Your wedding film', $names, $body);
 

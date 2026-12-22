@@ -82,6 +82,9 @@ h3{font:700 18px/1.2 Oswald,Impact,sans-serif;text-transform:uppercase;letter-sp
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
 .two section{background:#FAF7F0;border-radius:14px;padding:16px 18px}
 .list{list-style:none;margin:0;padding:0}.list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #E4DED6;font-size:15px}.list li:last-child{border-bottom:0}
+.list li.film{display:block;padding:12px 0}.fl b{font-size:16px;margin-right:8px}.fl span{display:block;font-size:13px;color:#777}.main{font-style:normal;font-size:12px;font-weight:700;background:#FFE94A;padding:2px 8px;text-transform:uppercase}
+.fname{display:flex;gap:8px;margin:8px 0 0;flex-wrap:wrap}.fname input{flex:1 1 200px;font:inherit;font-size:15px;padding:8px 10px;border:2px solid #111}.li-btn{margin-top:6px}
+.list li.film form{display:inline-flex;margin-top:8px}.list li.film .fname{display:flex}
 .list a{font-weight:700;overflow-wrap:anywhere}.list span{color:#666;white-space:nowrap}
 .muted{margin:0;color:#666;font-size:15px}
 .drop{display:block;margin-top:12px;border:2.5px dashed #F0177A;border-radius:14px;padding:16px;text-align:center;background:#fff;cursor:pointer}

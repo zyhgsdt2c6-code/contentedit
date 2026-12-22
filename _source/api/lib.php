@@ -109,8 +109,22 @@ function film_link($o) {
 }
 
 function uk_date($ts) { return date('j F Y', $ts); }
-function download_until($o) { global $CFG; return strtotime('+' . (int)$CFG['download_months'] . ' months', strtotime($o['delivered_at'])); }
-function changes_until($o) { global $CFG; return strtotime('+' . (int)$CFG['change_days'] . ' days', strtotime($o['delivered_at'])); }
+// Dates count from the "film is ready" email, else from when the films first went on the viewing page.
+function live_from($o) { $d = $o['delivered_at'] ?? ($o['films_at'] ?? ''); return $d ? strtotime($d) : time(); }
+function download_until($o) { global $CFG; return strtotime('+' . (int)$CFG['download_months'] . ' months', live_from($o)); }
+function changes_until($o) { global $CFG; return strtotime('+' . (int)$CFG['change_days'] . ' days', live_from($o)); }
+
+// Each film's name on the viewing page (Adam can name them, e.g. "Wedding film", "Couple film"),
+// and the order: the main film first, then the rest by file name.
+function film_label($o, $f) { $n = trim($o['film_names'][$f['path']] ?? ''); return $n !== '' ? $n : film_title($f['name']); }
+function films_ordered($o, $films) {
+    $main = $o['main_film'] ?? '';
+    usort($films, function ($a, $b) use ($main) {
+        if ($a['path'] === $main) return -1; if ($b['path'] === $main) return 1;
+        return strnatcasecmp($a['name'], $b['name']);
+    });
+    return $films;
+}
 
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
