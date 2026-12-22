@@ -40,6 +40,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $o['slug'] = $new; order_save($o);
         back("$who's viewing page is now " . film_link($o));
     }
+    if ($do === 'details') {
+        $n1 = field('name1', 60); $n2 = field('name2', 60); $email = field('email', 120); $date = field('wedding_date', 10);
+        if ($n1 === '' || $n2 === '') back("Please add both names for {$o['ref']}.");
+        if (!valid_email($email)) back("Please add a valid email address for {$o['ref']}.");
+        if ($date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) back('Please use the date picker for the wedding date.');
+        $o['names'] = [$n1, $n2]; $o['email'] = $email; $o['wedding_date'] = $date; $o['note'] = field('note', 500);
+        order_save($o);
+        back("Details saved for {$o['ref']}, $n1 and $n2.");
+    }
     if ($do === 'editing') { $o['status'] = 'editing'; order_save($o); back("$who is marked as editing."); }
     if ($do === 'filmname' || $do === 'mainfilm') {
         $path = (string)($_POST['path'] ?? '');
@@ -231,6 +240,15 @@ foreach ($orders as $o) {
       . '<ol class="steps">' . $steps . '</ol><p class="next">' . h(($st !== 'delivered' && $st !== 'awaiting payment' && $films) ? 'Next: the films are on the viewing page. Watch them through, then email the couple.' : ($NEXT[$st] ?? '')) . '</p>'
       . '<dl class="facts">' . $factHtml . '</dl>'
       . (!empty($o['note']) ? '<p class="note">' . h($o['note']) . '</p>' : '')
+      . '<details class="editbox"><summary class="btn line">Edit details</summary>'
+          . '<form method="post" class="editform"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="ref" value="' . h($o['ref']) . '">'
+          . '<label>First name<input name="name1" required maxlength="60" value="' . h($o['names'][0]) . '"></label>'
+          . '<label>Second name<input name="name2" required maxlength="60" value="' . h($o['names'][1]) . '"></label>'
+          . '<label>Email<input type="email" name="email" required maxlength="120" value="' . h($o['email']) . '"></label>'
+          . '<label>Wedding date<input type="date" name="wedding_date" value="' . h($o['wedding_date'] ?? '') . '"></label>'
+          . '<label class="wide">Your note<textarea name="note" rows="2" maxlength="500">' . h($o['note'] ?? '') . '</textarea></label>'
+          . '<p class="hint wide">The viewing page address and Dropbox folder stay the same. Change the address below if you need to.</p>'
+          . '<div class="wide"><button class="btn" name="do" value="details">Save details</button></div></form></details>'
       . (!empty($o['slug']) ? '<div class="links"><div><span>Viewing page</span><code>' . h(film_link($o)) . '</code>'
           . '<button type="button" class="btn line copy" data-copy="' . h(film_link($o)) . '">Copy</button><a class="btn line" target="_blank" href="' . h(film_link($o)) . '">Open</a></div>'
           . '<div><span>Footage page</span><code>' . h(order_link($o)) . '</code>'
@@ -239,7 +257,7 @@ foreach ($orders as $o) {
           . '<form method="post" class="slugform"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="ref" value="' . h($o['ref']) . '">'
           . '<label>Change the address: contentedit.co.uk/<input name="slug" value="' . h($o['slug']) . '" pattern="[a-z0-9-]{3,60}" required></label><button class="btn line" name="do" value="slug">Save address</button></form></div>' : '')
       . ($st !== 'awaiting payment' ? '<div class="two"><section><h3>Footage from the couple</h3>' . $foot . '</section><section><h3>Films for the couple</h3>' . $filmHtml . '</section></div>' : '')
-      . (!empty($o['delivered_at']) ? '<p class="dates">Emailed ' . h(uk_date(strtotime($o['delivered_at']))) . ' · Downloads until ' . h(uk_date(download_until($o))) . ' · Changes until ' . h(uk_date(changes_until($o))) . '</p>' : '')
+      . (!empty($o['delivered_at']) ? '<p class="dates">Emailed ' . h(uk_date(strtotime($o['delivered_at']))) . ' · Downloads until ' . h(uk_date(download_until($o))) . '</p>' : '')
       . (!empty($o['change_request']) ? '<div class="change"><b>Change request, ' . h(uk_date(strtotime($o['change_request']['at']))) . '</b>' . nl2br(h($o['change_request']['text'])) . '</div>' : '')
       . '<div class="btns">' . $btns . '</div></article>';
 }

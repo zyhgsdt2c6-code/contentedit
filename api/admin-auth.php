@@ -97,6 +97,8 @@ h3{font:700 18px/1.2 Oswald,Impact,sans-serif;text-transform:uppercase;letter-sp
 .bar.ok b i{background:#1F9D55}
 .path{margin:10px 0 0;font-size:13px;color:#777;overflow-wrap:anywhere}
 .links{margin:18px 0 0;display:grid;gap:8px;background:#FFF6D6;border-radius:12px;padding:12px 14px}.links .hint{margin:0;font-size:14px;color:#555}
+.editbox{margin:0 0 16px}.editbox summary{list-style:none;display:inline-block;cursor:pointer}.editbox summary::-webkit-details-marker{display:none}.editbox[open] summary{margin-bottom:12px}
+.editform{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;padding:16px;border:2px solid #111;border-radius:12px;background:#FFFCF5}.editform label{display:flex;flex-direction:column;font-size:14px;font-weight:700;gap:4px}.editform input,.editform textarea{font:inherit;font-weight:400;padding:8px 10px;border:2px solid #111;border-radius:8px}.editform .wide{grid-column:1/-1;margin:0}
 .slugform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}.slugform label{font-size:14px;color:#555}.slugform input{font:inherit;font-size:14px;padding:7px 9px;border:2px solid #111;border-radius:8px;margin-left:4px;width:200px}.slugform .btn{padding:8px 14px;font-size:14px}.links div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .links span{font-weight:700;min-width:110px}.links small{font-weight:400;color:#666}.links code{flex:1 1 280px;background:#fff;border:2px solid #111;border-radius:8px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}.links .btn{padding:9px 16px;font-size:14px}
 .dates{margin:16px 0 0;font-weight:700;font-size:15px}
