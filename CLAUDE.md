@@ -31,6 +31,8 @@ Adam Chetter's wedding content editing brand: couples' content-creator clips edi
 - Fix: add contentedit.co.uk to Adam's Google Workspace (info@adamchettervideo.com) with hello@contentedit.co.uk as an address on it; in Hostinger DNS replace the null MX with Google's (`smtp.google.com`, priority 1) and the SPF with `v=spf1 include:_spf.google.com ~all`; add hello@ to Gmail's "Send mail as".
 - The site then sends through Gmail: `smtp_user` (info@adamchettervideo.com) and `smtp_pass` (a Google app password) in tce-private.php (`mail_out()` in lib.php; without them it uses PHP mail()). From is `from_email`, hello@contentedit.co.uk.
 
+- Gmail signature for hello@: `api/signature.html` (contentedit.co.uk/api/signature.html, noindex), with a Copy button.
+
 ## Stripe (Northern Education Videos)
 - Payment Link £149: https://book.stripe.com/4gMbJ27TYaRycAR0368so03 (after payment: /booking/confirmed).
 - Webhook: https://contentedit.co.uk/api/stripe-webhook.php for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
