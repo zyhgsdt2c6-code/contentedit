@@ -154,14 +154,16 @@ def crumbs(path, title):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
 
 
-FONT_FILES = [("Oswald", 600, "oswald-latin-600-normal"), ("Oswald", 700, "oswald-latin-700-normal"),
-              ("Figtree", 400, "figtree-latin-400-normal"), ("Figtree", 500, "figtree-latin-500-normal"),
-              ("Figtree", 600, "figtree-latin-600-normal"), ("Figtree", 700, "figtree-latin-700-normal"),
-              ("Figtree", 800, "figtree-latin-800-normal"), ("Caveat Brush", 400, "caveat-brush-latin-400-normal")]
+FONT_FILES = [("Cormorant Garamond", 500, "normal", "cormorant-garamond-latin-500-normal"),
+              ("Cormorant Garamond", 600, "normal", "cormorant-garamond-latin-600-normal"),
+              ("Cormorant Garamond", 500, "italic", "cormorant-garamond-latin-500-italic"),
+              ("Cormorant Garamond", 600, "italic", "cormorant-garamond-latin-600-italic"),
+              ("Jost", 300, "normal", "jost-latin-300-normal"), ("Jost", 400, "normal", "jost-latin-400-normal"),
+              ("Jost", 500, "normal", "jost-latin-500-normal")]
 FONT_SRC = os.path.join(HERE, "fonts")
-FONTS = ('<link rel="preload" href="/assets/fonts/oswald-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
-         '<link rel="preload" href="/assets/fonts/figtree-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>')
-FONT_CSS = "".join("@font-face{font-family:'%s';font-style:normal;font-weight:%d;font-display:swap;src:url(/assets/fonts/%s.woff2) format('woff2')}" % f for f in FONT_FILES)
+FONTS = ('<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
+         '<link rel="preload" href="/assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>')
+FONT_CSS = "".join("@font-face{font-family:'%s';font-style:%s;font-weight:%d;font-display:swap;src:url(/assets/fonts/%s.woff2) format('woff2')}" % (f[0], f[2], f[1], f[3]) for f in FONT_FILES)
 
 
 def head(path, title, desc, style, schemas, index=True, crumb_name=None):
@@ -171,19 +173,19 @@ def head(path, title, desc, style, schemas, index=True, crumb_name=None):
              f'<title>{html.escape(title)}</title>', f'<meta name="description" content="{html.escape(desc)}">',
              f'<link rel="canonical" href="{url}">' if index else "",
              '<meta name="robots" content="index, follow, max-image-preview:large">' if index else '<meta name="robots" content="noindex, nofollow">',
-             '<meta name="theme-color" content="#F0177A">', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+             '<meta name="theme-color" content="#FBF7F2">', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
              '<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">',
              '<meta property="og:site_name" content="The Content Edit">', '<meta property="og:locale" content="en_GB">',
              '<meta property="og:type" content="website">', f'<meta property="og:title" content="{html.escape(title)}">',
              f'<meta property="og:description" content="{html.escape(desc)}">', f'<meta property="og:url" content="{url}">',
-             f'<meta property="og:image" content="{DOMAIN}/assets/og-image.png">', '<meta property="og:image:alt" content="The Content Edit logo on pink: from shared clips to a film worth revisiting">', '<meta property="og:image:width" content="1200">',
+             f'<meta property="og:image" content="{DOMAIN}/assets/og-image.png">', '<meta property="og:image:alt" content="The Content Edit: from shared clips to a film worth revisiting">', '<meta property="og:image:width" content="1200">',
              '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">',
              FONTS]
     if index:
         c = crumbs(path, crumb_name or title.split(" | ")[0])
         for sch in [org(), website()] + schemas + ([c] if c else []):
             lines.append('<script type="application/ld+json">' + json.dumps(sch, ensure_ascii=False) + "</script>")
-    lines += ["<style>", FONT_CSS, style, ".skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#FFE94A;color:#111;padding:10px 16px;border-radius:999px;font-weight:700}", "</style>",
+    lines += ["<style>", FONT_CSS, style, ".skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#2E2624;color:#FBF7F2;padding:10px 18px;border-radius:999px;font-family:Jost,sans-serif}", "</style>",
               "</head>", "<body>", '<a class="skip" href="#main">Skip to the content</a>']
     return "\n".join(l for l in lines if l)
 
@@ -208,32 +210,25 @@ def write(path, text):
 # ---------------------------------------------------------------- the new pages, built from the home page's frame
 
 def frame_parts(home_body):
-    """Header (in its pink band), footer and outer wrapper from the converted home page."""
+    """Header, footer and outer wrapper from the converted home page."""
     wrap_open = home_body[:home_body.index(">") + 1]
-    top_start = home_body.index('<div style="background: #F0177A; position: relative')
-    header = home_body[home_body.index("<header", top_start):home_body.index("</header>") + 9]
-    blobs = home_body[top_start:home_body.index("<header", top_start)]
+    header = home_body[home_body.index("<header"):home_body.index("</header>") + 9]
     footer = home_body[home_body.index("<footer"):home_body.index("</footer>") + 9]
-    return wrap_open, blobs, header, footer
-
-
-OSW = "font-family: 'Oswald', sans-serif; font-weight: 700; text-transform: uppercase;"
+    return wrap_open, "", header, footer
 
 
 def hero(blobs, header, h1, lead, kicker=""):
-    k = (f'<div style="font-family: \'Caveat Brush\', cursive; color: #FFFFFF; text-shadow: 2px 2px 0 #111111; '
-         f'font-size: clamp(26px, 3vw, 38px); transform: rotate(-3deg); margin-bottom: 14px">{kicker}</div>') if kicker else ""
-    return (blobs + header + '\n  <section id="main" style="max-width: 1100px; margin: 0 auto; padding: 72px 24px 88px">' + k +
-            f'<h1 style="{OSW} color: #FFFFFF; text-shadow: 5px 5px 0 #111111; margin: 0; font-size: clamp(44px, 7vw, 104px); line-height: 1.1">{h1}</h1>'
-            f'<p style="margin: 24px 0 0; max-width: 34em; font-size: 20px; font-weight: 600; color: #FFFFFF">{lead}</p></section>\n  </div>\n')
+    k = f'<p class="eyebrow">{kicker}</p>' if kicker else ""
+    return (header + '\n  <section id="main" class="pagehead"><div class="wrap">' + k +
+            f'<h1 class="display">{h1}</h1><p class="lead">{lead}</p></div></section>\n')
 
 
-def band(bg, color, inner, pad="88px 24px"):
-    return f'  <section style="background: {bg}; color: {color}"><div style="max-width: 900px; margin: 0 auto; padding: {pad}; font-size: 18px; line-height: 1.7">{inner}</div></section>\n'
+def band(bg, color, inner, pad=""):
+    return f'  <section class="band"><div class="narrow" style="font-size: 18px; line-height: 1.75">{inner}</div></section>\n'
 
 
-def h2(t, color="#111111"):
-    return f'<h2 style="{OSW} margin: 48px 0 12px; font-size: clamp(30px, 4vw, 48px); line-height: 1.02; color: {color}">{t}</h2>'
+def h2(t, color=""):
+    return f'<h2 class="h2" style="margin: 48px 0 14px; font-size: clamp(32px, 4vw, 44px)">{t}</h2>'
 
 
 GUIDES = [
@@ -267,11 +262,10 @@ def guide_page(blobs, header, footer, wrap_open, slug, title, lead, sections, ct
     body = ""
     for h, paras in sections:
         body += h2(h) + "".join(f'<p style="margin: 0 0 16px">{p}</p>' for p in paras)
-    byline = (f'<p style="margin: 0; font-size: 15px; color: #222222">By Adam Chetter, wedding filmmaker, for The Content Edit · '
+    byline = (f'<p class="muted" style="margin: 0; font-size: 15px">By Adam Chetter, wedding filmmaker, for The Content Edit · '
               f'Last checked {date.today().strftime("%-d %B %Y")}</p>')
-    cta = (f'<p style="margin: 40px 0 0"><a href="{cta_href}" style="display: inline-block; background: #111111; color: #FFFFFF; '
-           f'text-decoration: none; padding: 18px 32px; border-radius: 999px; font-weight: 700">{cta_text}</a></p>')
-    return wrap_open + "\n" + hero(blobs, header, title, lead, "a quick guide") + band("#FFFCF5", "#111111", byline + body + cta) + footer + "\n</div>"
+    cta = (f'<p style="margin: 40px 0 0"><a class="btn" href="{cta_href}">{cta_text}</a></p>')
+    return wrap_open + "\n" + hero(blobs, header, title, lead, "A quick guide") + band("#FFFCF5", "#111111", byline + body + cta) + footer + "\n</div>"
 
 
 def article_schema(slug, title, lead):
@@ -300,12 +294,11 @@ def main():
     ex = built["Home"][ex_start:built["Home"].index("</section>", ex_start) + 10].replace(' id="examples"', "")
     ex_body = (wrap_open + "\n" + hero(blobs, header, "Before and after",
                "Phone clips from a wedding content creator, and the same wedding as one film. These examples come from real UK couples who agreed to share them.",
-               "real weddings") + ex +
+               "Real weddings") + ex +
                band("#FFFCF5", "#111111", h2("What changes in the edit") +
                     '<p style="margin: 0 0 16px">The clips go into the order they were filmed, with the start and end of each one tidied. '
                     'Portrait clips keep their framing between black sides, so nothing is cropped. Vows and speeches play in full, with their original sound.</p>'
-                    '<p style="margin: 0"><a href="/book" style="display: inline-block; background: #111111; color: #FFFFFF; text-decoration: none; '
-                    'padding: 18px 32px; border-radius: 999px; font-weight: 700">Book your edit</a></p>') + footer + "\n</div>")
+                    '<p style="margin: 0"><a class="btn" href="/book">Book your edit</a></p>') + footer + "\n</div>")
     write("/examples", head("/examples", "Wedding Film Examples, Before and After | The Content Edit",
                             "See phone clips from a wedding content creator turned into one wedding film. Real before-and-after examples from UK couples.",
                             style, [], crumb_name="Examples") + "\n" + ex_body + "\n</body>\n</html>\n")
@@ -315,8 +308,8 @@ def main():
     for slug, title, lead, sections, href, cta in GUIDES:
         write("/guides/" + slug, head("/guides/" + slug, title + " | The Content Edit", lead, style, [article_schema(slug, title, lead)], crumb_name=title)
               + "\n" + guide_page(blobs, header, footer, wrap_open, slug, title, lead, sections, href, cta) + "\n</body>\n</html>\n")
-        cards += (f'<a href="/guides/{slug}" style="display: block; text-decoration: none; color: #111111; border-top: 4px solid #F0177A; padding: 20px 0 28px">'
-                  f'<span style="{OSW} display: block; font-size: 30px; line-height: 1.05">{title}</span><span style="display: block; margin-top: 8px">{lead}</span></a>')
+        cards += (f'<a href="/guides/{slug}" style="display: block; text-decoration: none; border-top: 1px solid #E6D6CF; padding: 26px 0 32px">'
+                  f'<span class="serif" style="display: block; font-size: 32px; line-height: 1.15">{title}</span><span class="muted" style="display: block; margin-top: 10px">{lead}</span></a>')
     write("/guides", head("/guides", "Wedding Video Guides | The Content Edit",
                           "Practical guides for couples with wedding content creator footage: keeping it safe, sending it and turning it into a film.", style, [], crumb_name="Guides")
           + "\n" + wrap_open + "\n" + hero(blobs, header, "Guides", "Practical help with your wedding footage, from keeping it safe to sending it and watching it back.")
@@ -335,7 +328,7 @@ def main():
     # 404
     open(os.path.join(OUT, "404.html"), "w").write(
         head("/404", "Page not found | The Content Edit", "This page has moved or doesn't exist.", style, [], index=False) + "\n" + wrap_open + "\n"
-        + hero(blobs, header, "Page not found", 'That page has moved or never existed. Try the <a href="/" style="color: #FFFFFF">home page</a> or <a href="/questions" style="color: #FFFFFF">questions</a>.')
+        + hero(blobs, header, "Page not found", 'That page has moved or never existed. Try the <a href="/">home page</a> or <a href="/questions">questions</a>.')
         + footer + "\n</div>\n</body>\n</html>\n")
 
     # The couple's private film page: a template, never indexed
@@ -365,13 +358,13 @@ def main():
     # Thank-you and booking pages (kept out of search)
     for path, title, lead in [("/thanks", "Thank you", "Your message is with us. We'll reply by email as soon as we can."),
                               ("/booking/confirmed", "Payment received", "Thank you. We've emailed your order reference and how to send your footage. If it hasn't arrived within the hour, check your junk folder or contact us."),
-                              ("/booking/cancelled", "Payment not taken", 'Nothing has been charged. Your details are saved, so you can <a href="/book" style="color: #FFFFFF">try again</a> whenever you are ready.')]:
+                              ("/booking/cancelled", "Payment not taken", 'Nothing has been charged. Your details are saved, so you can <a href="/book">try again</a> whenever you are ready.')]:
         write(path, head(path, title + " | The Content Edit", lead, style, [], index=False) + "\n" + wrap_open + "\n" + hero(blobs, header, title, lead) + footer + "\n</div>\n</body>\n</html>\n")
 
     # Fonts, images and the form handlers
     os.makedirs(os.path.join(OUT, "assets", "fonts"), exist_ok=True)
     for f in FONT_FILES:
-        shutil.copy(os.path.join(FONT_SRC, f[2] + ".woff2"), os.path.join(OUT, "assets", "fonts"))
+        shutil.copy(os.path.join(FONT_SRC, f[3] + ".woff2"), os.path.join(OUT, "assets", "fonts"))
     for f in os.listdir(os.path.join(HERE, "images")):
         shutil.copy(os.path.join(HERE, "images", f), os.path.join(OUT, "assets", f))
     shutil.copytree(os.path.join(HERE, "api"), os.path.join(OUT, "api"))
@@ -385,7 +378,7 @@ def main():
     # Forms: show a message sent back by the handler, and fill a creator's referral code from ?ref=
     FORM_JS = ("<script>(function(){var q=new URLSearchParams(location.search),e=q.get('error'),f=document.querySelector('form');"
                "if(e&&f){var d=document.createElement('p');d.setAttribute('role','alert');d.textContent=e;"
-               "d.style.cssText='margin:0 0 20px;padding:14px 18px;border-radius:14px;background:#111111;color:#FFE94A;font-weight:700';f.prepend(d);}"
+               "d.style.cssText='margin:0 0 20px;padding:14px 18px;border-radius:14px;background:#F5E9E5;color:#2E2624;border:1px solid #C9A196;font-weight:500';f.prepend(d);}"
                "var r=q.get('ref'),c=document.getElementById('refcode');if(r&&c){c.value=r.toUpperCase();try{localStorage.setItem('tce-ref',c.value)}catch(x){}}"
                "else if(c){try{var s=localStorage.getItem('tce-ref');if(s)c.value=s}catch(x){}}})();</script>")
     for path in ("/book", "/for-creators", "/questions"):
@@ -431,8 +424,9 @@ def main():
         "  <FilesMatch \"\\.(css|js|svg|png|jpg|webp|avif|woff2)$\">\n    Header set Cache-Control \"public, max-age=31536000, immutable\"\n  </FilesMatch>\n</IfModule>\n"
         "DirectorySlash Off\nRewriteCond %{REQUEST_FILENAME}/index.html -f\nRewriteRule ^(.*)$ /$1/index.html [L]\n")
     open(os.path.join(OUT, "favicon.svg"), "w").write(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="14" fill="#FFE94A" stroke="#111" stroke-width="4"/>'
-        '<text x="32" y="43" text-anchor="middle" font-family="Oswald, Arial Narrow, sans-serif" font-weight="700" font-size="26" fill="#111">TCE</text></svg>')
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#2E2624"/>'
+        '<circle cx="32" cy="32" r="26" fill="none" stroke="#C9A196" stroke-width="1.5"/>'
+        '<text x="32" y="41" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="24" fill="#FBF7F2">CE</text></svg>')
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
     print("Built", sum(len(f) for _, _, f in os.walk(OUT)), "files for", DOMAIN)
 

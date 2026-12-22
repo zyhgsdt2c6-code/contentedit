@@ -82,34 +82,38 @@ function page($title, $body) {
     echo '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       . '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' · The Content Edit</title><link rel="icon" href="/favicon.svg">'
       . '<style>
-@font-face{font-family:Oswald;font-weight:700;font-display:swap;src:url(/assets/fonts/oswald-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(/assets/fonts/figtree-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(/assets/fonts/figtree-latin-700-normal.woff2) format("woff2")}
-*{box-sizing:border-box}body{margin:0;background:#FFE94A;color:#111;font:17px/1.6 Figtree,Arial,sans-serif}
-header{background:#F0177A;border-bottom:3px solid #111;padding:22px 20px 40px;text-align:center;overflow:hidden;position:relative}
-.logo{display:inline-flex;align-items:center;gap:10px;font:700 26px/1 Oswald,Impact,sans-serif;text-transform:uppercase;color:#fff;text-decoration:none;text-shadow:2px 2px 0 #111}
-.logo i{font-style:normal;color:#111;background:#FFE94A;border:3px solid #111;border-radius:8px;padding:3px 10px 5px;transform:rotate(-4deg);box-shadow:3px 3px 0 #111;text-shadow:none}
-h1{font:700 clamp(40px,8vw,72px)/1 Oswald,Impact,sans-serif;text-transform:uppercase;color:#fff;margin:34px 0 0;text-shadow:4px 4px 0 #111}
-main{max-width:720px;margin:0 auto;padding:36px 20px 60px}
-h2{font:700 clamp(30px,5vw,44px)/1.05 Oswald,Impact,sans-serif;text-transform:uppercase;margin:44px 0 12px}
-h3{font:700 22px/1.1 Oswald,Impact,sans-serif;text-transform:uppercase;margin:34px 0 10px}
-.hi{font-size:19px;margin:0}
-.ref{margin:24px 0 0;background:#111;color:#fff;border-radius:14px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.ref span{font:700 16px Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em}.ref strong{font:700 34px/1 Oswald,Impact,sans-serif;color:#FFE94A;letter-spacing:.04em}
-.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.steps li{font:700 16px/1.2 Oswald,Impact,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:10px}
-.steps b{flex:none;width:38px;height:38px;border-radius:50%;border:3px solid #111;background:#fff;display:grid;place-items:center;font-size:17px}
-.steps .done b{background:#2D4BFF;color:#fff}
-label{display:block;font-weight:700;margin:20px 0 6px}
-input,textarea{width:100%;font:inherit;padding:14px 16px;border:3px solid #111;border-radius:12px;background:#fff}
-input:focus,textarea:focus{outline:4px solid #2D4BFF;outline-offset:2px}
-button{margin-top:22px;font:700 20px/1 Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;background:#F0177A;color:#fff;border:3px solid #111;border-radius:999px;padding:16px 34px;box-shadow:4px 4px 0 #111;cursor:pointer;text-shadow:2px 2px 0 #111}
-button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
-.ok{background:#2D4BFF;color:#fff;border-radius:12px;padding:14px 18px;font-weight:700}.err{background:#111;color:#FFE94A;border-radius:12px;padding:14px 18px;font-weight:700}
-address,.box{font-style:normal;background:#fff;border:3px solid #111;border-radius:12px;padding:16px 20px;font-weight:700}
-.small{font-size:15px}.hp{position:absolute;left:-9999px}
-.links{list-style:none;padding:0;margin:0}.links li{border-top:2px solid #111;padding:12px 0}.links a{color:#111;font-weight:700;word-break:break-all}.links span{display:block;font-size:14px}
-.watch{margin:30px 0 0}.watch a{display:inline-block;font:700 22px/1 Oswald,Impact,sans-serif;text-transform:uppercase;background:#F0177A;color:#fff;text-decoration:none;border:3px solid #111;border-radius:999px;padding:18px 34px;box-shadow:4px 4px 0 #111;text-shadow:2px 2px 0 #111}
-.help{margin-top:44px;font-size:15px}.help a{color:#111}
-</style></head><body><header><a class="logo" href="/">The Content <i>Edit</i></a><h1>' . h($title) . '</h1></header><main>' . $body . '</main></body></html>';
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(/assets/fonts/jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/assets/fonts/jost-latin-500-normal.woff2) format("woff2")}
+*{box-sizing:border-box}body{margin:0;background:#FBF7F2;color:#2E2624;font:400 17px/1.7 Jost,Helvetica,Arial,sans-serif}
+a{color:#2E2624}a:hover{color:#A06D61}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #2E2624;outline-offset:3px}
+header{background:#F5E9E5;border-bottom:1px solid #E6D6CF;padding:22px 20px 48px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:12px;font:500 26px/1 "Cormorant Garamond",Georgia,serif;color:#2E2624;text-decoration:none}
+.logo i{font-style:italic}
+h1{font:500 clamp(42px,7vw,68px)/1.08 "Cormorant Garamond",Georgia,serif;margin:36px 0 0}
+main{max-width:720px;margin:0 auto;padding:40px 22px 64px}
+h2{font:500 clamp(30px,5vw,42px)/1.15 "Cormorant Garamond",Georgia,serif;margin:48px 0 10px}
+h3{font:500 26px/1.2 "Cormorant Garamond",Georgia,serif;margin:36px 0 8px}
+.hi{font-size:18px}
+.ref{margin:24px 0 0;background:#2E2624;color:#FBF7F2;border-radius:14px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ref span{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#EBD5CF}.ref strong{font:500 34px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.04em}
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.steps li{display:flex;align-items:center;gap:10px;font-size:15px;color:#6B5E58}
+.steps b{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #CDB9B1;background:#FFFFFF;display:grid;place-items:center;font-weight:500;font-size:14px}
+.steps .done{color:#2E2624}.steps .done b{background:#2E2624;border-color:#2E2624;color:#FBF7F2}
+label{display:block;margin:20px 0 7px;font-size:15px;font-weight:500}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:14px 16px;border:1px solid #CDB9B1;border-radius:10px;background:#FFFFFF;color:#2E2624}
+input:focus,textarea:focus{border-color:#2E2624;outline:none;box-shadow:0 0 0 3px #EBD5CF}
+button{margin-top:22px;font:500 14px/1.2 Jost,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;background:#2E2624;color:#FBF7F2;border:0;border-radius:999px;padding:17px 34px;min-height:52px;cursor:pointer}
+button:hover{background:#4A3E3B}
+.ok{background:#F5E9E5;border-radius:12px;padding:14px 18px}.err{background:#F5E9E5;border:1px solid #C9A196;border-radius:12px;padding:14px 18px;font-weight:500}
+address,.box{font-style:normal;background:#F5E9E5;border-radius:12px;padding:18px 22px;font-weight:500}
+.small{font-size:15px;color:#6B5E58}
+.hp{position:absolute;left:-9999px}
+.links{list-style:none;padding:0;margin:0}.links li{border-top:1px solid #E6D6CF;padding:12px 0}.links a{font-weight:500;word-break:break-all}.links span{display:block;font-size:14px;color:#6B5E58}
+.watch{margin:30px 0 0}.watch a{display:inline-flex;align-items:center;min-height:52px;font:500 14px/1.2 Jost,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;background:#2E2624;color:#FBF7F2;text-decoration:none;border-radius:999px;padding:17px 34px}
+.help{margin-top:48px;padding-top:22px;border-top:1px solid #E6D6CF;font-size:15px;color:#6B5E58}
+</style></head><body><header><a class="logo" href="/" aria-label="The Content Edit"><svg width="40" height="40" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28.5" fill="none" stroke="#A06D61" stroke-width="1.2"/><circle cx="30" cy="30" r="24.5" fill="none" stroke="#A06D61" stroke-width="0.6"/><text x="30" y="37" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="21" fill="#2E2624">CE</text></svg><span>The Content <i>Edit</i></span></a><h1>' . h($title) . '</h1></header><main>' . $body . '</main></body></html>';
 }

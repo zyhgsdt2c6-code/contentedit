@@ -46,7 +46,6 @@ if (!$gone) {
     order_save($o);
 }
 
-$C = "font-family:Oswald,Impact,sans-serif;font-weight:700;text-transform:uppercase";
 $body = '';
 if ($gone) {
     $body .= '<div class="still"><span>Downloads closed on ' . h(uk_date($until)) . '</span></div>'
@@ -68,7 +67,7 @@ if ($gone) {
         $body .= '<li data-src="' . h($f['url']) . '" data-name="' . h(film_label($o, $f)) . '"' . ($i === 0 ? ' class="on"' : '') . '>'
           . '<div class="fi"><b>' . h(film_label($o, $f)) . '</b><span><i class="len">Length …</i> · ' . h(nice_size($f['size'])) . ' · MP4</span></div>'
           . '<div class="fb"><button type="button" class="play">Play</button>'
-          . '<a class="dl" href="' . h($f['url']) . '" download="' . h($f['name']) . '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 V11 M3.5 6.5 L8 11 L12.5 6.5 M2 15 H14" fill="none" stroke="#FFFFFF" stroke-width="1.6"/></svg>Download</a></div></li>';
+          . '<a class="dl" href="' . h($f['url']) . '" download="' . h($f['name']) . '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 V11 M3.5 6.5 L8 11 L12.5 6.5 M2 15 H14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Download</a></div></li>';
     }
     $body .= '</ul>'
       . (count($films) > 1 ? '<p class="small">' . count($films) . ' films, ' . h(nice_size($total)) . ' in all. Download each one to keep it.</p>' : '')
@@ -76,9 +75,7 @@ if ($gone) {
       . '<dl class="dates"><div><dt>Files stored and downloadable until</dt><dd>' . h(uk_date($until)) . '</dd></div></dl></div>';
 
 }
-$art = is_file(__DIR__ . '/film-art.svg') ? file_get_contents(__DIR__ . '/film-art.svg') : '';
-$body .= '<div class="art">' . $art . '</div>'
-  . '<p class="foot">' . ($films ? 'Please keep a copy of your film somewhere safe. ' : '') . 'Any questions? ' . ($films ? 'Reply to your film email, or w' : 'W') . 'rite to <a href="mailto:' . h($CFG['to_email']) . '">' . h($CFG['to_email']) . '</a>.</p>';
+$body .= '<p class="foot">' . ($films ? 'Please keep a copy of your film somewhere safe. ' : '') . 'Any questions? ' . ($films ? 'Reply to your film email, or w' : 'W') . 'rite to <a href="mailto:' . h($CFG['to_email']) . '">' . h($CFG['to_email']) . '</a>.</p>';
 
 film_page('Your wedding film', $names, $body);
 
@@ -87,55 +84,44 @@ function film_page($title, $names, $body) {
       . ($names ? '<meta name="description" content="' . h($names) . '\'s wedding film, made from the day\'s content clips and edited into one film to watch and keep."><meta property="og:title" content="' . h($names) . ' · Wedding film"><meta property="og:description" content="' . h($names) . '\'s wedding film, made from the day\'s content clips and edited into one film to watch and keep."><meta property="og:image" content="https://contentedit.co.uk/assets/og-image.png"><meta property="og:site_name" content="The Content Edit">' : '')
       . '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ($names ? ' · ' . h($names) : '') . ' · The Content Edit</title><link rel="icon" href="/favicon.svg">'
       . '<style>
-@font-face{font-family:Oswald;font-weight:700;font-display:swap;src:url(/assets/fonts/oswald-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(/assets/fonts/figtree-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(/assets/fonts/figtree-latin-700-normal.woff2) format("woff2")}
-*{box-sizing:border-box}body{margin:0;background:#111;color:#FFFCF5;font:17px/1.65 Figtree,Arial,sans-serif}
-a{color:#FFFCF5}
-a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #111;outline-offset:3px;box-shadow:0 0 0 7px #FFE94A}
-header{max-width:1320px;margin:0 auto;padding:26px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 32px}
-.logo{font:700 24px/1 Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#FFFCF5;text-decoration:none}
-.logo i{font-style:normal;color:#111;background:#FFE94A;padding:2px 8px 4px;margin-left:4px;display:inline-block;transform:rotate(-3deg)}
-header span{font-size:15px;color:#D0D0D0}
-main{max-width:1320px;margin:0 auto;padding:24px 24px 96px}
-.player{display:block;width:100%;aspect-ratio:16/9;background:#000}
-.still{aspect-ratio:16/9;background:#222;display:flex;align-items:flex-end}.still span{padding:24px 28px;font-size:14px;color:#F2F2F2}
-.now{margin:12px 0 0;font-size:15px;color:#D0D0D0}
-.cols{margin-top:48px;display:flex;flex-wrap:wrap;gap:40px 80px;align-items:flex-start}
-.main{flex:1 1 560px;min-width:0}
-h1{font:700 clamp(40px,8vw,124px)/1.1 Oswald,Impact,sans-serif;text-transform:uppercase;margin:0;overflow-wrap:anywhere}
-h2{font:700 clamp(26px,3vw,36px)/1.1 Oswald,Impact,sans-serif;text-transform:uppercase;margin:40px 0 14px}
-.lead{margin:14px 0 0;color:#F2F2F2}
-.films{list-style:none;margin:0;padding:0;border-top:2px solid #444}
-.films li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 24px;padding:18px 0;border-bottom:2px solid #444}
-.films li.on .fi b{color:#FFE94A}
-.fi{min-width:0}.fi b{display:block;font-size:20px;overflow-wrap:anywhere}.fi span{font-size:15px;color:#D0D0D0}.fi i{font-style:normal}
-.fb{display:flex;gap:12px;flex-wrap:wrap}
-.play{font:inherit;font-size:16px;font-weight:700;border:2px solid #FFFCF5;background:transparent;color:#FFFCF5;padding:12px 24px;cursor:pointer;min-height:50px}
-.dl{background:#F0177A;color:#FFF;text-decoration:none;padding:13px 26px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;gap:10px;min-height:50px}
-.small{font-size:15px;color:#D0D0D0;margin:14px 0 0}
-.dates{flex:1 1 340px;min-width:0;margin:0}.dates div{padding:20px 0;border-top:2px solid #444}.dates div:last-child{border-bottom:2px solid #444}
-dt{font-size:15px;color:#D0D0D0}dd{margin:4px 0 0;font-weight:700;font-size:24px}
-.changes{margin-top:64px}
-details{border-top:2px solid #444;border-bottom:2px solid #444}
-summary{list-style:none;cursor:pointer;padding:26px 0;font-weight:700;font-size:26px}summary::-webkit-details-marker{display:none}
-details>div{padding-bottom:32px;max-width:720px}details p{margin:0;color:#F2F2F2}
-label{display:block;margin:22px 0 8px;font-size:15px}
-textarea{width:100%;font:inherit;padding:15px 16px;border:2px solid #FFF;background:#1E1E1C;color:#FFFCF5;resize:vertical}
-.send{margin-top:20px;font:inherit;font-size:16px;border:1px solid #FFFCF5;background:transparent;color:#FFFCF5;cursor:pointer;padding:14px 28px;min-height:52px}
-.ok{background:#2D4BFF;color:#fff;padding:14px 18px;font-weight:700}.err{background:#FFE94A;color:#111!important;padding:12px 16px;font-weight:700;margin-top:16px!important}
-blockquote{margin:16px 0 0;padding:16px 20px;border-left:4px solid #F0177A;background:#1E1E1C}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:300;font-display:swap;src:url(/assets/fonts/jost-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(/assets/fonts/jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/assets/fonts/jost-latin-500-normal.woff2) format("woff2")}
+*{box-sizing:border-box}body{margin:0;background:#FBF7F2;color:#2E2624;font:400 17px/1.7 Jost,Helvetica,Arial,sans-serif}
+a{color:#2E2624}a:hover{color:#A06D61}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid #2E2624;outline-offset:3px}
+header{border-bottom:1px solid #E6D6CF;padding:20px 24px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:12px;font:500 26px/1 "Cormorant Garamond",Georgia,serif;color:#2E2624;text-decoration:none}
+.logo i{font-style:italic}.logo svg{flex:none}
+main{max-width:1160px;margin:0 auto;padding:40px 24px 64px}
+.player,.still{display:block;width:100%;aspect-ratio:16/9;background:#2E2624;border-radius:12px}
+.still{display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+.still span{font:500 clamp(24px,3vw,36px)/1.2 "Cormorant Garamond",Georgia,serif;font-style:italic;color:#EBD5CF}
+.now{margin:14px 0 0;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#6B5E58}.now b{font-weight:500;color:#2E2624}
+h1{font:500 clamp(44px,7vw,84px)/1.06 "Cormorant Garamond",Georgia,serif;margin:0;overflow-wrap:anywhere}
+h2{font:500 clamp(26px,3vw,34px)/1.2 "Cormorant Garamond",Georgia,serif;margin:40px 0 10px}
+.lead{font-size:19px;font-weight:300;color:#6B5E58;max-width:34em;margin:18px 0 0}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px;margin-top:48px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:1fr;gap:32px}}
+.films{list-style:none;margin:0;padding:0}
+.films li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 0;border-top:1px solid #E6D6CF}
+.films li:last-child{border-bottom:1px solid #E6D6CF}
+.fi b{display:block;font:600 24px/1.25 "Cormorant Garamond",Georgia,serif}.fi span{display:block;font-size:15px;color:#6B5E58}.fi i{font-style:normal}
+.films li.on .fi b{color:#A06D61}
+.fb{display:flex;gap:10px;flex-wrap:wrap}
+.play,.dl{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 22px;border-radius:999px;font:500 13px/1.2 Jost,Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.play{border:1px solid #2E2624;background:transparent;color:#2E2624}.play:hover{background:#2E2624;color:#FBF7F2}
+.dl{border:1px solid #2E2624;background:#2E2624;color:#FBF7F2}.dl:hover{background:#4A3E3B;color:#FBF7F2}
+.small{font-size:15px;color:#6B5E58;margin:14px 0 0}
+.dates{margin:0;background:#F5E9E5;border-radius:14px;padding:28px}
+.dates dt{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#6B5E58}
+.dates dd{margin:8px 0 0;font:500 30px/1.2 "Cormorant Garamond",Georgia,serif}
 .hp{position:absolute;left:-9999px}
-.art{margin-top:56px;display:flex;justify-content:center}
-.soon{background:linear-gradient(135deg,#F0177A,#2D4BFF)}.soon span{font:700 clamp(22px,3vw,34px) Oswald,Impact,sans-serif;text-transform:uppercase;color:#fff}
-.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.steps li{font:700 16px/1.2 Oswald,Impact,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:10px;color:#999}
-.steps b{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #666;display:grid;place-items:center;font-size:16px}
-.steps .done{color:#FFFCF5}.steps .done b{background:#F0177A;border-color:#F0177A;color:#fff}
-.soonbtn{margin:34px 0 0}
-.top{margin-top:48px}.prev{background:#FFE94A;color:#111;font-weight:700;padding:12px 16px;margin:0 0 20px}
-.foot{margin:48px 0 0;font-size:15px;color:#D0D0D0}
-</style></head><body><header><a class="logo" href="/">The Content <i>Edit</i></a></header><main>' . $body . '</main>'
+.top{margin-top:48px}
+.foot{margin:56px 0 0;padding-top:24px;border-top:1px solid #E6D6CF;font-size:15px;color:#6B5E58}
+</style></head><body><header><a class="logo" href="/" aria-label="The Content Edit"><svg width="40" height="40" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28.5" fill="none" stroke="#A06D61" stroke-width="1.2"/><circle cx="30" cy="30" r="24.5" fill="none" stroke="#A06D61" stroke-width="0.6"/><text x="30" y="37" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="21" fill="#2E2624">CE</text></svg><span>The Content <i>Edit</i></span></a></header><main>' . $body . '</main>'
       . '<script>
 (function(){
  var p=document.getElementById("player"); if(!p) return;

@@ -38,9 +38,11 @@ Adam Chetter's wedding content editing brand: couples' content-creator clips edi
 - Payment Link £149: https://book.stripe.com/4gMbJ27TYaRycAR0368so03 (after payment: /booking/confirmed).
 - Webhook: https://contentedit.co.uk/api/stripe-webhook.php for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
 
-## Look and copy
-- Loud and bright: pink #F0177A, yellow #FFE94A, cobalt #2D4BFF, black #111111. Oswald capitals for titles, Figtree text, Caveat Brush for handwritten words. Fonts are self-hosted in `assets/fonts`.
-- Text on pink is white. Big Oswald headings have line-height 1.1 or more, so lines never touch.
-- No framed boxes; full-width bands. Hand-drawn illustrations on every page (`_source/tools/ill.py`).
+## Look and copy (Blush and ink, rebrand 22 Dec 2026: Adam found the old pink/yellow look too brash; aimed at brides)
+- Ivory #FBF7F2, tint #F5E9E5, blush #EBD5CF, rose #A06D61 (lines, numerals, large text only), ink #2E2624, muted text #6B5E58, lines #E6D6CF.
+- Cormorant Garamond (500/600, italic for one word, e.g. "*Edit*") for headings; Jost (300/400/500) for text and spaced small capitals. Self-hosted in `assets/fonts`.
+- Logo: a fine double-ring "CE" monogram in rose with "The Content *Edit*" and "Wedding content, edited". Images in `_source/images` (email-logo, logo, og-image, apple-touch-icon); favicon made in build.py.
+- Design pages are written by `_source/tools/pages.py` (one shared stylesheet, header and footer): edit that, run it, then `publish.sh`. The canvas's "Rebrand" page holds the three directions; A was chosen.
+- Pill buttons in ink with ivory capitals, generous space, thin lines; no thick borders, shadows or rotated text.
 - The site says "we". UK English, formal and friendly, sentences under 18 words, no cheesy or sales wording, no ellipses.
 - Stay positive about content creators. Turnaround is under a week from complete footage.
