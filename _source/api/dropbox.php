@@ -26,6 +26,8 @@ function dbx_store_save($d) {
 function dbx_refresh_token() { return (string)(dbx_store()['refresh_token'] ?? ''); }
 
 function dbx_http($url, $body, $headers) {
+    global $CFG;
+    if (!empty($CFG['dropbox_test_base'])) $url = preg_replace('#^https://(api|content)\.dropboxapi\.com#', $CFG['dropbox_test_base'], $url); // local tests only
     $ch = curl_init($url);
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $headers,
         CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25]);
@@ -112,4 +114,14 @@ function film_title($name) {
 function nice_size($b) {
     if ($b >= 1073741824) return number_format($b / 1073741824, 1) . ' GB';
     return max(1, round($b / 1048576)) . ' MB';
+}
+
+// Upload-session calls (content endpoint): the admin page sends a film in pieces.
+function dbx_content($endpoint, $args, $data) {
+    $t = dbx_access_token();
+    if ($t === '') return [0, null, ''];
+    [$c, $j, $raw] = dbx_http('https://content.dropboxapi.com/2/' . $endpoint, $data,
+        ['Authorization: Bearer ' . $t, 'Content-Type: application/octet-stream',
+         'Dropbox-API-Arg: ' . json_encode($args)]); // default escaping keeps the header plain ASCII
+    return [$c, $j, $raw];
 }

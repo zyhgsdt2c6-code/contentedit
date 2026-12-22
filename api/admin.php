@@ -79,23 +79,15 @@ function add_order() {
     back("Added $ref for $n1 and $n2." . (!empty($o['dropbox_folder']) ? ' Its Dropbox folder is ready.' : '') . ($sent ? " They've been sent their \"You're booked in\" email." : ''));
 }
 
+function nice_date($d) { $t = strtotime((string)$d); return $t ? date('j M Y', $t) : 'Not given'; }
+
 $body = $msg !== '' ? '<p class="ok">' . h($msg) . '</p>' : '';
 if (!dbx_ready()) {
     $body .= '<p class="warn">Dropbox is not connected yet, so films cannot be found or played. <a class="btn pink" href="/api/dropbox-connect.php">Connect Dropbox</a></p>';
 }
-
 $csrf = admin_csrf();
-$body .= '<details class="card add"><summary class="btn pink">+ Add an order</summary>'
-  . '<form method="post" class="addform"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="do" value="add">'
-  . '<label>First name<input name="name1" required maxlength="60"></label><label>Second name<input name="name2" required maxlength="60"></label>'
-  . '<label>Email<input type="email" name="email" required maxlength="120"></label><label>Wedding date<input type="date" name="wedding_date"></label>'
-  . '<label>Footage by<select name="method"><option value="wetransfer">WeTransfer link</option><option value="dropbox">Dropbox link</option><option value="usb">USB stick by post</option></select></label>'
-  . '<label>Payment<select name="pay"><option value="paid">Paid another way</option><option value="free">No charge (test or gift)</option><option value="unpaid">Not paid yet</option></select></label>'
-  . '<label>Amount paid (optional)<input name="amount" placeholder="149" maxlength="20"></label><label class="wide">Note (only you see this)<input name="note" maxlength="500"></label>'
-  . '<label class="tick wide"><input type="checkbox" name="send" value="yes" checked> Send them the "You\'re booked in" email with their order page</label>'
-  . '<button class="btn pink wide" type="submit">Add the order</button></form></details>';
-
 $all = isset($_GET['all']);
+$want = (string)($_GET['s'] ?? '');
 $orders = [];
 foreach (glob($CFG['orders_dir'] . '/TCE-*.json') ?: [] as $p) {
     $o = json_decode(file_get_contents($p), true);
@@ -105,49 +97,143 @@ foreach (glob($CFG['orders_dir'] . '/TCE-*.json') ?: [] as $p) {
 }
 usort($orders, fn($a, $b) => strcmp($b['created'] ?? $b['ref'], $a['created'] ?? $a['ref']));
 
-$body .= '<p class="meta">' . count($orders) . ' order' . (count($orders) === 1 ? '' : 's') . ($all ? ', unpaid bookings included.' : '.') . ' <a href="/api/admin.php' . ($all ? '' : '?all=1') . '">' . ($all ? 'Hide unpaid bookings' : 'Show unpaid bookings too') . '</a></p>';
-if (!$orders) $body .= '<div class="card"><p>No paid orders yet. They appear here as soon as a couple pays.</p></div>';
+// Tiles: where every order is.
+$groups = ['footage' => ['Waiting for footage', ['paid']], 'in' => ['Footage in', ['footage sent']],
+           'editing' => ['Editing', ['editing']], 'done' => ['Released', ['delivered']]];
+$tiles = '';
+foreach ($groups as $k => [$label, $sts]) {
+    $n = count(array_filter($orders, fn($o) => in_array($o['status'] ?? '', $sts, true)));
+    $tiles .= '<a class="tile t-' . $k . ($want === $k ? ' on' : '') . '" href="/api/admin.php?s=' . ($want === $k ? '' : $k) . ($all ? '&all=1' : '') . '"><b>' . $n . '</b><span>' . h($label) . '</span></a>';
+}
+$body .= '<div class="tiles">' . $tiles . '</div>';
 
+$body .= '<details class="addbox"><summary class="btn pink">+ Add an order</summary><div class="panel">'
+  . '<form method="post" class="addform"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="do" value="add">'
+  . '<label>First name<input name="name1" required maxlength="60"></label><label>Second name<input name="name2" required maxlength="60"></label>'
+  . '<label>Email<input type="email" name="email" required maxlength="120"></label><label>Wedding date<input type="date" name="wedding_date"></label>'
+  . '<label>Footage by<select name="method"><option value="wetransfer">WeTransfer link</option><option value="dropbox">Dropbox link</option><option value="usb">USB stick by post</option></select></label>'
+  . '<label>Payment<select name="pay"><option value="paid">Paid another way</option><option value="free">No charge (test or gift)</option><option value="unpaid">Not paid yet</option></select></label>'
+  . '<label>Amount paid (optional)<input name="amount" placeholder="149" maxlength="20"></label><label class="wide">Note (only you see this)<input name="note" maxlength="500"></label>'
+  . '<label class="tick wide"><input type="checkbox" name="send" value="yes" checked> Send them the "You\'re booked in" email with their order page</label>'
+  . '<button class="btn pink wide" type="submit">Add the order</button></form></div></details>';
+
+if ($want !== '' && isset($groups[$want])) $orders = array_values(array_filter($orders, fn($o) => in_array($o['status'] ?? '', $groups[$want][1], true)));
+$body .= '<p class="count">' . count($orders) . ' order' . (count($orders) === 1 ? '' : 's') . ($want !== '' && isset($groups[$want]) ? ' · ' . h($groups[$want][0]) . ' <a href="/api/admin.php' . ($all ? '?all=1' : '') . '">Show all</a>' : '')
+  . ' · <a href="/api/admin.php?' . ($all ? '' : 'all=1') . ($want ? '&s=' . h($want) : '') . '">' . ($all ? 'Hide unpaid website bookings' : 'Show unpaid website bookings') . '</a></p>';
+if (!$orders) $body .= '<div class="card empty"><p>No orders here yet. Paid bookings appear as soon as a couple pays.</p></div>';
+
+$NEXT = ['awaiting payment' => 'Waiting for payment.', 'paid' => 'Next: their footage link (or USB stick).',
+         'footage sent' => 'Next: download their footage and start the edit.', 'editing' => 'Next: add the finished film, then release it.',
+         'delivered' => 'Released. The couple has their film page.'];
 foreach ($orders as $o) {
     $st = $o['status'] ?? 'awaiting payment';
     $cls = ['paid' => 's-paid', 'footage sent' => 's-footage', 'editing' => 's-editing', 'delivered' => 's-delivered'][$st] ?? 's-awaiting';
     $folder = dbx_order_folder($o);
     $hasFolder = !empty($o['dropbox_folder']);
     $films = ($hasFolder && dbx_ready() && $st !== 'awaiting payment') ? dbx_films($folder) : null;
-    $form = function ($do, $label, $cls = '') use ($o, $csrf, $all) {
-        return '<form method="post"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="ref" value="' . h($o['ref']) . '">'
+    $form = function ($do, $label, $cls = '', $confirm = '') use ($o, $csrf, $all) {
+        return '<form method="post"' . ($confirm ? ' onsubmit="return confirm(\'' . h($confirm) . '\')"' : '') . '><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="ref" value="' . h($o['ref']) . '">'
           . ($all ? '<input type="hidden" name="all" value="1">' : '') . '<button class="btn ' . $cls . '" name="do" value="' . h($do) . '">' . h($label) . '</button></form>';
     };
-    $body .= '<div class="card"><div class="row"><h2>' . h($o['names'][0] . ' and ' . $o['names'][1]) . '</h2><span class="pill ' . $cls . '">' . h($st) . '</span></div>'
-      . (!empty($o['source']) ? '<p class="meta"><b>Added by you</b> · ' . h($o['payment'] ?? '') . (!empty($o['amount']) ? ' · ' . h($o['amount']) : '') . (!empty($o['note']) ? ' · ' . h($o['note']) : '') . '</p>' : '')
-      . '<p class="meta"><b>' . h($o['ref']) . '</b> · Wedding ' . h($o['wedding_date'] ?? '') . ' · <a href="mailto:' . h($o['email']) . '">' . h($o['email']) . '</a> · Footage by ' . h(method_name($o['transfer'] ?? '')) . (!empty($o['referral_code']) ? ' · Code ' . h($o['referral_code']) : '') . '</p>';
+    $stepsDone = [$st !== 'awaiting payment', !empty($o['footage']) || in_array($st, ['footage sent', 'editing', 'delivered'], true), in_array($st, ['editing', 'delivered'], true), $st === 'delivered'];
+    $steps = '';
+    foreach (['Booked', 'Footage in', 'Editing', 'Released'] as $i => $l) $steps .= '<li class="' . ($stepsDone[$i] ? 'done' : '') . '"><i>' . ($stepsDone[$i] ? '✓' : $i + 1) . '</i>' . $l . '</li>';
+
+    $facts = [['Wedding', h(nice_date($o['wedding_date'] ?? ''))], ['Email', '<a href="mailto:' . h($o['email']) . '">' . h($o['email']) . '</a>'],
+              ['Footage by', h(method_name($o['transfer'] ?? ''))], ['Booked', h(nice_date($o['created'] ?? ''))],
+              ['Payment', h(!empty($o['source']) ? ($o['payment'] ?? 'Added by you') . (!empty($o['amount']) ? ', ' . $o['amount'] : '') : ($o['amount'] ?? '') . (($o['amount'] ?? '') ? ' by card' : 'Card'))]];
+    if (!empty($o['referral_code'])) $facts[] = ['Code', h($o['referral_code'])];
+    $factHtml = '';
+    foreach ($facts as [$k, $v]) $factHtml .= '<div><dt>' . $k . '</dt><dd>' . $v . '</dd></div>';
+
+    $foot = '';
     if (!empty($o['footage'])) {
-        $body .= '<p class="meta"><b>Footage links</b></p><ul class="films">';
-        foreach ($o['footage'] as $f) $body .= '<li><a href="' . h($f['link']) . '" rel="noopener noreferrer" target="_blank">' . h(mb_strimwidth($f['link'], 0, 70, '…')) . '</a> · ' . h(date('j M, H:i', strtotime($f['added']))) . ($f['note'] ? ' · ' . h($f['note']) : '') . '</li>';
-        $body .= '</ul>';
-    }
+        foreach ($o['footage'] as $f) $foot .= '<li><a href="' . h($f['link']) . '" rel="noopener noreferrer" target="_blank">' . h(mb_strimwidth($f['link'], 0, 54, '…')) . '</a><span>' . h(date('j M, H:i', strtotime($f['added']))) . ($f['note'] ? ' · ' . h($f['note']) : '') . '</span></li>';
+        $foot = '<ul class="list">' . $foot . '</ul>';
+    } else $foot = '<p class="muted">' . (($o['transfer'] ?? '') === 'usb' ? 'Coming by post on a USB stick.' : 'No link yet. It appears here when they paste it on their order page.') . '</p>';
+
+    $filmHtml = '';
     if ($st !== 'awaiting payment') {
-        $body .= '<p class="meta" style="margin-top:12px"><b>Dropbox folder</b> ' . h($folder) . ($hasFolder ? '' : ' (not made yet)') . '</p>';
-        if (is_array($films)) {
-            if ($films) {
-                $body .= '<ul class="films">';
-                foreach ($films as $f) $body .= '<li>' . h($f['name']) . ' · ' . h(nice_size($f['size'])) . '</li>';
-                $body .= '</ul>';
-            } else $body .= '<p class="meta">No films in the folder yet.</p>';
-        }
-        if (!empty($o['delivered_at'])) $body .= '<p class="meta">Released ' . h(uk_date(strtotime($o['delivered_at']))) . ' · Downloads until ' . h(uk_date(download_until($o))) . ' · Changes until ' . h(uk_date(changes_until($o))) . '</p>';
-        if (!empty($o['change_request'])) $body .= '<div class="change"><b>Change request, ' . h(uk_date(strtotime($o['change_request']['at']))) . ':</b>' . "\n" . h($o['change_request']['text']) . '</div>';
-        $body .= '<div class="btns">';
-        if (!$hasFolder) $body .= $form('folder', 'Make Dropbox folder');
-        if (in_array($st, ['paid', 'footage sent'], true)) $body .= $form('editing', 'Mark as editing', 'line');
-        if ($st !== 'delivered' && $films) $body .= $form('release', 'Release ' . (count($films) > 1 ? count($films) . ' films' : 'film') . ' and email the couple', 'pink');
+        if (is_array($films) && $films) {
+            $filmHtml .= '<ul class="list">';
+            foreach ($films as $f) $filmHtml .= '<li><b>' . h($f['name']) . '</b><span>' . h(nice_size($f['size'])) . '</span></li>';
+            $filmHtml .= '</ul>';
+        } elseif (is_array($films)) $filmHtml .= '<p class="muted">No films yet.</p>';
+        if (dbx_ready()) $filmHtml .= '<label class="drop" data-ref="' . h($o['ref']) . '"><input type="file" accept="video/mp4,video/quicktime,.mp4,.m4v,.mov" multiple hidden>'
+            . '<b>Upload films</b><span>Drop MP4s here or click to choose. Start names with 01, 02 to set the order.</span><div class="bars"></div></label>';
+        $filmHtml .= '<p class="path">Dropbox: ' . h($folder) . ($hasFolder ? '' : ' (not made yet)') . '</p>';
+    }
+
+    $btns = '';
+    if ($st === 'awaiting payment') { if (!empty($o['source'])) $btns .= $form('markpaid', 'Mark as paid and email the couple', 'pink'); }
+    else {
+        if ($st !== 'delivered' && $films) $btns .= $form('release', 'Release ' . (count($films) > 1 ? count($films) . ' films' : 'film') . ' and email the couple', 'pink');
+        if (in_array($st, ['paid', 'footage sent'], true)) $btns .= $form('editing', 'Mark as editing', $films ? 'line' : '');
+        if (!$hasFolder) $btns .= $form('folder', 'Make Dropbox folder', 'line');
         if ($st === 'delivered') {
-            $body .= '<a class="btn" target="_blank" href="' . h(film_link($o)) . '">Open film page</a>' . $form('resend', 'Send film email again', 'line');
-            if (!empty($o['change_request'])) $body .= $form('reopen', 'Open the change box again', 'line');
+            $btns .= '<a class="btn" target="_blank" href="' . h(film_link($o)) . '">Open film page</a>' . $form('resend', 'Send film email again', 'line');
+            if (!empty($o['change_request'])) $btns .= $form('reopen', 'Open the change box again', 'line');
         }
-        $body .= '<a class="btn line" target="_blank" href="' . h(order_link($o)) . '">Open order page</a>';
-    } else $body .= '<div class="btns">' . (!empty($o['source']) ? $form('markpaid', 'Mark as paid and email the couple', 'pink') : '');
-    $body .= str_replace('<button ', '<button onclick="return confirm(\'Remove this order from the list? Its Dropbox folder and films stay in Dropbox.\')" ', $form('remove', 'Remove order', 'line')) . '</div>';
-    $body .= '</div>';
+        $btns .= '<a class="btn line" target="_blank" href="' . h(order_link($o)) . '">Open order page</a>';
+    }
+    $btns .= $form('remove', 'Remove order', 'ghost', 'Remove this order from the list? Its Dropbox folder and films stay in Dropbox.');
+
+    $body .= '<article class="card">'
+      . '<header class="head"><div><h2>' . h($o['names'][0] . ' and ' . $o['names'][1]) . '</h2><span class="ref">' . h($o['ref']) . '</span>' . (!empty($o['source']) ? '<span class="ref">Added by you</span>' : '') . '</div><span class="pill ' . $cls . '">' . h($st) . '</span></header>'
+      . '<ol class="steps">' . $steps . '</ol><p class="next">' . h(($st !== 'delivered' && $st !== 'awaiting payment' && $films) ? 'Next: watch the film through, then press Release.' : ($NEXT[$st] ?? '')) . '</p>'
+      . '<dl class="facts">' . $factHtml . '</dl>'
+      . (!empty($o['note']) ? '<p class="note">' . h($o['note']) . '</p>' : '')
+      . ($st !== 'awaiting payment' ? '<div class="two"><section><h3>Footage from the couple</h3>' . $foot . '</section><section><h3>Films for the couple</h3>' . $filmHtml . '</section></div>' : '')
+      . (!empty($o['delivered_at']) ? '<p class="dates">Released ' . h(uk_date(strtotime($o['delivered_at']))) . ' · Downloads until ' . h(uk_date(download_until($o))) . ' · Changes until ' . h(uk_date(changes_until($o))) . '</p>' : '')
+      . (!empty($o['change_request']) ? '<div class="change"><b>Change request, ' . h(uk_date(strtotime($o['change_request']['at']))) . '</b>' . nl2br(h($o['change_request']['text'])) . '</div>' : '')
+      . '<div class="btns">' . $btns . '</div></article>';
 }
+
+$body .= '<script>
+(function(){
+var CSRF=' . json_encode($csrf) . ', CH=6*1024*1024, busy=0;
+window.addEventListener("beforeunload",function(e){if(busy){e.preventDefault();e.returnValue="";}});
+function send(ref,q,blob){
+  var url="/api/upload.php?ref="+encodeURIComponent(ref)+"&"+q, tries=0;
+  function go(){return fetch(url,{method:"POST",headers:{"X-CSRF":CSRF,"Content-Type":"application/octet-stream"},body:blob,credentials:"same-origin"})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Upload failed");return j;});})
+    .catch(function(e){if(++tries<4)return new Promise(function(ok){setTimeout(ok,1500*tries)}).then(go);throw e;});}
+  return go();
+}
+function up(ref,file,bar){
+  var size=file.size,sid="",off=0,fill=bar.querySelector("i"),txt=bar.querySelector("em");
+  function show(){var p=size?Math.round(off/size*100):100;fill.style.width=p+"%";txt.textContent=p+"%";}
+  var first=file.slice(0,Math.min(CH,size));
+  return send(ref,"step=start",first).then(function(j){sid=j.sid;off=j.offset;show();
+    function next(){
+      var end=Math.min(off+CH,size);
+      if(size-off<=CH){return send(ref,"step=finish&sid="+encodeURIComponent(sid)+"&offset="+off+"&name="+encodeURIComponent(file.name),file.slice(off,size)).then(function(){off=size;show();txt.textContent="Done";bar.classList.add("ok");});}
+      return send(ref,"step=append&sid="+encodeURIComponent(sid)+"&offset="+off,file.slice(off,end)).then(function(j){off=j.offset;show();return next();});
+    }
+    return next();
+  });
+}
+document.querySelectorAll(".drop").forEach(function(d){
+  var input=d.querySelector("input"),bars=d.querySelector(".bars"),ref=d.getAttribute("data-ref");
+  function run(files){
+    files=[].slice.call(files).filter(function(f){return /\.(mp4|m4v|mov)$/i.test(f.name);});
+    if(!files.length){alert("Please choose MP4, M4V or MOV films.");return;}
+    busy++;d.classList.add("busy");
+    var chain=Promise.resolve();
+    files.forEach(function(f){
+      var bar=document.createElement("div");bar.className="bar";bar.innerHTML="<span></span><em>Waiting</em><b><i></i></b>";
+      bar.querySelector("span").textContent=f.name+" · "+(f.size/1073741824>=1?(f.size/1073741824).toFixed(1)+" GB":Math.max(1,Math.round(f.size/1048576))+" MB");
+      bars.appendChild(bar);
+      chain=chain.then(function(){return up(ref,f,bar);});
+    });
+    chain.then(function(){busy--;location.href="/api/admin.php?msg="+encodeURIComponent(files.length+" film"+(files.length>1?"s":"")+" added for "+ref+". Check them, then press Release.");})
+      .catch(function(e){busy--;d.classList.remove("busy");alert(e.message+" Any films marked Done are safe in Dropbox.");});
+  }
+  input.addEventListener("change",function(){run(input.files);});
+  ["dragenter","dragover"].forEach(function(t){d.addEventListener(t,function(e){e.preventDefault();d.classList.add("over");});});
+  ["dragleave","drop"].forEach(function(t){d.addEventListener(t,function(e){e.preventDefault();d.classList.remove("over");});});
+  d.addEventListener("drop",function(e){if(!busy)run(e.dataTransfer.files);});
+});
+})();
+</script>';
 admin_page('Orders', $body);
