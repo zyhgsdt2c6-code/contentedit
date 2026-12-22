@@ -64,6 +64,15 @@ function method_name($m) {
     return ['wetransfer' => 'WeTransfer', 'dropbox' => 'Dropbox', 'usb' => 'USB stick'][$m] ?? 'WeTransfer';
 }
 
+function film_link($o) {
+    global $CFG;
+    return rtrim($CFG['site_url'], '/') . '/api/film.php?r=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']);
+}
+
+function uk_date($ts) { return date('j F Y', $ts); }
+function download_until($o) { global $CFG; return strtotime('+' . (int)$CFG['download_months'] . ' months', strtotime($o['delivered_at'])); }
+function changes_until($o) { global $CFG; return strtotime('+' . (int)$CFG['change_days'] . ' days', strtotime($o['delivered_at'])); }
+
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
 // ---- Branded HTML email ----
@@ -147,4 +156,28 @@ function paid_email($o) {
       . "WHAT HAPPENS THEN\nWe check everything has come through, then edit it all into one film in the order the day happened. Once we have the full footage, your film is with you in under a week.\n\n"
       . "Is there a moment from the day you'd most like us to get right? Just reply to this email and tell us.\n\nSpeak soon,\nThe Content Edit\n";
     return [email_html("Your reference is {$o['ref']}. Here's how to send your footage.", "You're booked in", $inner), $text];
+}
+
+// The couple's "Your film is ready" email, sent when Adam presses Release in the admin page.
+function ready_email($o, $count) {
+    $first = h($o['names'][0]) . ' and ' . h($o['names'][1]);
+    $T = "font-family:Oswald,'Arial Narrow',Impact,Arial,sans-serif;font-weight:700;text-transform:uppercase;";
+    $films = $count > 1 ? "Your $count films are" : 'Your film is';
+    $link = film_link($o); $dl = uk_date(download_until($o)); $ch = uk_date(changes_until($o));
+    $inner = '<p style="margin:0 0 16px">Hi ' . $first . ',</p>'
+      . '<p style="margin:0 0 16px">' . $films . ' ready to watch. Every clip from your day is now in one place, in the order it happened.</p>'
+      . '<p style="margin:0 0 16px">Find a free evening, get comfortable on the sofa and press play together.</p>'
+      . email_button($link, $count > 1 ? 'Watch your films' : 'Watch your film')
+      . '<h2 style="' . $T . 'font-size:26px;line-height:1.1;margin:0 0 10px;color:#2D4BFF">Keep a copy</h2>'
+      . '<p style="margin:0 0 16px">You can download ' . ($count > 1 ? 'every film' : 'your film') . ' from the same page until <strong>' . $dl . '</strong>. Please save a copy somewhere safe before then.</p>'
+      . '<h2 style="' . $T . 'font-size:26px;line-height:1.1;margin:0 0 10px;color:#F0177A">Small changes</h2>'
+      . '<p style="margin:0 0 16px">One round of small changes is included until <strong>' . $ch . '</strong>. You\'ll find the "Request a change" box on your film page.</p>'
+      . '<p style="margin:0 0 16px">Once you\'ve watched it, which moment did you enjoy seeing again most? Just reply and tell us.</p>'
+      . '<p style="margin:0 0 22px">Enjoy the film,<br><strong>The Content Edit</strong></p>';
+    $text = "Hi {$o['names'][0]} and {$o['names'][1]},\n\n$films ready to watch. Every clip from your day is now in one place, in the order it happened.\n\n"
+      . "Find a free evening, get comfortable on the sofa and press play together.\n\nWatch here: $link\n\n"
+      . "KEEP A COPY\nYou can download from the same page until $dl. Please save a copy somewhere safe before then.\n\n"
+      . "SMALL CHANGES\nOne round of small changes is included until $ch. You'll find the \"Request a change\" box on your film page.\n\n"
+      . "Once you've watched it, which moment did you enjoy seeing again most? Just reply and tell us.\n\nEnjoy the film,\nThe Content Edit\n";
+    return [email_html(($count > 1 ? 'Your films are' : 'Your film is') . " ready to watch, {$o['names'][0]} and {$o['names'][1]}.", $count > 1 ? 'Your films are ready' : 'Your film is ready', $inner), $text];
 }

@@ -380,7 +380,7 @@ def main():
             p2 = os.path.join(OUT, "api", f)
             txt2 = open(p2).read()
             open(p2, "w").write(txt2.replace("[YOUR-DOMAIN]", DOMAIN.replace("https://", "").replace("www.", "")))
-    open(os.path.join(OUT, "api", ".htaccess"), "w").write("<Files \"lib.php\">\n  Require all denied\n</Files>\n<Files \"config.php\">\n  Require all denied\n</Files>\n")
+    open(os.path.join(OUT, "api", ".htaccess"), "w").write("<FilesMatch \"^(lib|config|dropbox|admin-auth)\\.php$\">\n  Require all denied\n</FilesMatch>\n")
 
     # Forms: show a message sent back by the handler, and fill a creator's referral code from ?ref=
     FORM_JS = ("<script>(function(){var q=new URLSearchParams(location.search),e=q.get('error'),f=document.querySelector('form');"

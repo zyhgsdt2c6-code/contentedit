@@ -17,6 +17,15 @@ return [
     'usb_address' => '',
     // Folder for booking records, kept outside public_html so nobody can open it from the web.
     'orders_dir' => __DIR__ . '/../../tce-orders',
+    // Finished films: Dropbox folder, one sub-folder per order (made automatically when a couple pays).
+    'dropbox_root' => '/The Content Edit/Films',
+    // Dropbox app key and secret, and the admin password: set in tce-private.php only.
+    'dropbox_app_key' => '',
+    'dropbox_app_secret' => '',
+    'admin_password' => '',
+    // How long downloads stay open after release, and how long the one round of changes stays open.
+    'download_months' => 12,
+    'change_days' => 14,
     // The version of the booking terms on the site today; saved with each booking.
     'terms_version' => '2026-12',
 ];

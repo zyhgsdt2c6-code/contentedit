@@ -52,6 +52,7 @@ foreach ($steps as $i => $s) $stepHtml .= '<li class="' . ($s[1] ? 'done' : '') 
 $body = '<p class="hi">Hi ' . $names . '. This is your private order page, so please keep the link to yourselves.</p>'
   . '<div class="ref"><span>Your reference</span><strong>' . h($o['ref']) . '</strong></div>'
   . '<ol class="steps">' . $stepHtml . '</ol>'
+  . (($o['status'] ?? '') === 'delivered' ? '<p class="watch"><a href="/api/film.php?r=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']) . '">Watch your film</a></p>' : '')
   . '<section id="footage"><h2>Send your footage</h2>';
 if ($msg) $body .= '<p class="ok" role="status">' . h($msg) . '</p>';
 if ($err) $body .= '<p class="err" role="alert">' . h($err) . '</p>';
@@ -106,6 +107,7 @@ button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
 address,.box{font-style:normal;background:#fff;border:3px solid #111;border-radius:12px;padding:16px 20px;font-weight:700}
 .small{font-size:15px}.hp{position:absolute;left:-9999px}
 .links{list-style:none;padding:0;margin:0}.links li{border-top:2px solid #111;padding:12px 0}.links a{color:#111;font-weight:700;word-break:break-all}.links span{display:block;font-size:14px}
+.watch{margin:30px 0 0}.watch a{display:inline-block;font:700 22px/1 Oswald,Impact,sans-serif;text-transform:uppercase;background:#F0177A;color:#fff;text-decoration:none;border:3px solid #111;border-radius:999px;padding:18px 34px;box-shadow:4px 4px 0 #111;text-shadow:2px 2px 0 #111}
 .help{margin-top:44px;font-size:15px}.help a{color:#111}
 </style></head><body><header><a class="logo" href="/">The Content <i>Edit</i></a><h1>' . h($title) . '</h1></header><main>' . $body . '</main></body></html>';
 }

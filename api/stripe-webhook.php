@@ -2,6 +2,7 @@
 // Stripe calls this once a couple has paid. It marks the order paid and emails the couple
 // their reference and private order page. Set up in Stripe: see README, "Stripe webhook".
 require __DIR__ . '/lib.php';
+require __DIR__ . '/dropbox.php';
 
 function done($code, $msg = '') { http_response_code($code); echo $msg; exit; }
 
@@ -55,6 +56,11 @@ $o['amount'] = $amount;
 $o['stripe_session'] = $s['id'] ?? '';
 if (empty($o['token'])) $o['token'] = bin2hex(random_bytes(16));
 if (!isset($o['footage'])) $o['footage'] = [];
+// Make the order's films folder in Dropbox now, ready for the finished edit.
+if (dbx_ready()) {
+    $folder = dbx_order_folder($o);
+    if (dbx_make_folder($folder)) $o['dropbox_folder'] = $folder;
+}
 order_save($o);
 
 [$html, $text] = paid_email($o);
@@ -66,6 +72,7 @@ send_mail($CFG['to_email'], "Paid: {$o['ref']}, {$o['names'][0]} and {$o['names'
     'Referral code: ' . ($o['referral_code'] ?: 'none'),
     'Couple emailed: ' . ($sent ? 'yes' : 'NO, the email failed. Please send them their order page.'),
     'Order page: ' . order_link($o),
+    'Dropbox folder: ' . ($o['dropbox_folder'] ?? 'not made yet (made from the admin page)'),
 ], $o['email']);
 
 done(200, 'OK');

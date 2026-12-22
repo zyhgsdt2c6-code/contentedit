@@ -10,10 +10,17 @@ Adam Chetter's wedding content editing brand: couples' content-creator clips edi
 - `_source/build.py` turns the design pages into plain HTML, with titles, descriptions, structured data, sitemap, robots.txt and llms.txt. `DOMAIN`, `PRICE`, `INSTAGRAM` and `TIKTOK` are set at the top.
 - `_source/api/`: the booking and contact form handlers (PHP), the Stripe webhook and the couple's private order page. Orders are JSON in `tce-orders/` beside `public_html`, never in the repository.
 
+## Film delivery (Dropbox, not Bunny: low ticket price)
+- Finished films go in Dropbox › The Content Edit › Films › `<ref> - <names>` (made when the couple pays, or with "Make Dropbox folder" in the admin). Every MP4/MOV/M4V in it is listed.
+- `api/film.php?r=&t=` is the couple's private film page ("Private film page" on the canvas): plays each film from a 4-hour Dropbox link, lists every file with its length (read by the browser) and size, a Download button each, downloads open for `download_months` (12) after release, one change request within `change_days` (14).
+- `api/admin.php` (password `admin_password` in tce-private.php): orders, footage links, folder, films found, Release (emails "Your film is ready"), send again, reopen changes.
+- `api/dropbox-connect.php` links Dropbox once (app key/secret in tce-private.php; refresh token saved in `tce-orders/.dropbox.json`).
+- Dropbox's paid-plan sharing limit is 1 TB a day across the whole account; going over pauses all of Adam's Dropbox links for 24 hours. Move to Bunny if volume grows.
+
 ## This repository is public
 - Nothing private goes in it: no keys, no Stripe webhook secret, no postal address, no orders.
 - Private settings live on the server in `tce-private.php`, beside `public_html`, and override `api/config.php`:
-  `<?php return ['stripe_webhook_secret' => 'whsec_...', 'usb_address' => "..."];`
+  `<?php return ['stripe_webhook_secret' => 'whsec_...', 'usb_address' => "...", 'admin_password' => '...', 'dropbox_app_key' => '...', 'dropbox_app_secret' => '...'];`
 - Never show Adam's home address, phone number or personal email on the site.
 
 ## Stripe (Northern Education Videos)

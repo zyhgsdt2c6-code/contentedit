@@ -1,6 +1,3 @@
-<Files "lib.php">
+<FilesMatch "^(lib|config|dropbox|admin-auth)\.php$">
   Require all denied
-</Files>
-<Files "config.php">
-  Require all denied
-</Files>
+</FilesMatch>
