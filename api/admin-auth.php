@@ -1,7 +1,7 @@
 <?php
 // Sign-in for the admin pages. The password is 'admin_password' in tce-private.php (server only).
 header('X-Robots-Tag: noindex, nofollow');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/api/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 session_name('tce_admin');
 session_start();
 

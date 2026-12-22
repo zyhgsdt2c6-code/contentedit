@@ -1,5 +1,5 @@
 <?php
-// contentedit.co.uk/<names>: the couple's one address. Their order page until the film is released, then their film page.
+// contentedit.co.uk/<names>: the couple's viewing page; /<names>/footage: where they send footage.
 require_once __DIR__ . '/lib.php';
 $o = order_by_slug((string)($_GET['s'] ?? ''));
 if (!$o || ($o['status'] ?? '') === 'awaiting payment' && empty($o['source'])) {
