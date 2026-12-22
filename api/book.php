@@ -1,7 +1,7 @@
 <?php
 // Booking form: saves the booking, emails it to Adam, then sends the couple to Stripe to pay.
 // The order only counts as paid once Stripe confirms it (see README: Stripe webhook, next step).
-require __DIR__ . '/lib.php';
+require_once __DIR__ . '/lib.php';
 only_post();
 if (is_spam()) { header('Location: /booking/confirmed'); exit; }
 

@@ -55,8 +55,46 @@ function order_save($o) {
     file_put_contents(order_path($o['ref']), json_encode($o, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
 
+// Each couple's address is their first names, e.g. contentedit.co.uk/megan-kyle (like Film Premiere's).
+// Site pages and folders are never used; if taken: kyle-megan, megan-and-kyle, megankyle, then a number.
+const RESERVED_SLUGS = ['book', 'booking', 'examples', 'questions', 'how-it-works', 'for-creators', 'guides', 'terms', 'privacy',
+    'thanks', 'film', 'order', 'api', 'assets', 'admin', 'sitemap', 'robots', 'llms', 'favicon', 'index', '404', 'about', 'contact'];
+
+function slug_part($s) {
+    $a = function_exists('iconv') ? @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s) : '';
+    return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($a ?: $s)), '-');
+}
+
+function slug_free($slug, $ref = '') {
+    if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+)+$/', $slug) && !preg_match('/^[a-z0-9]{3,}$/', $slug)) return false;
+    if (in_array($slug, RESERVED_SLUGS, true)) return false;
+    $other = order_by_slug($slug);
+    return !$other || $other['ref'] === $ref;
+}
+
+function ensure_slug(&$o) {
+    if (!empty($o['slug'])) return false;
+    $a = slug_part($o['names'][0]) ?: 'couple'; $b = slug_part($o['names'][1]) ?: 'film';
+    $tries = ["$a-$b", "$b-$a", "$a-and-$b", "$a$b"];
+    for ($n = 2; $n < 50; $n++) $tries[] = "$a-$b-$n";
+    foreach ($tries as $t) { $t = substr($t, 0, 60); if (slug_free($t, $o['ref'])) { $o['slug'] = $t; break; } }
+    if (empty($o['token'])) $o['token'] = bin2hex(random_bytes(16));
+    return true;
+}
+
+function order_by_slug($slug) {
+    global $CFG;
+    if (!preg_match('/^[a-z0-9-]{3,60}$/', $slug)) return null;
+    foreach (glob($CFG['orders_dir'] . '/TCE-*.json') ?: [] as $p) {
+        $o = json_decode(file_get_contents($p), true);
+        if ($o && ($o['slug'] ?? '') === $slug) return $o;
+    }
+    return null;
+}
+
 function order_link($o) {
     global $CFG;
+    if (!empty($o['slug'])) return rtrim($CFG['site_url'], '/') . '/' . $o['slug'];
     return rtrim($CFG['site_url'], '/') . '/api/order.php?r=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']);
 }
 
@@ -66,6 +104,7 @@ function method_name($m) {
 
 function film_link($o) {
     global $CFG;
+    if (!empty($o['slug'])) return rtrim($CFG['site_url'], '/') . '/' . $o['slug'];
     return rtrim($CFG['site_url'], '/') . '/api/film.php?r=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']);
 }
 

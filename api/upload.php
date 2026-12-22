@@ -1,9 +1,9 @@
 <?php
 // Admin film upload: the browser sends each film in 6 MB pieces; this passes them to a Dropbox upload session
 // and finishes the file in the order's folder. Admin only.
-require __DIR__ . '/lib.php';
-require __DIR__ . '/dropbox.php';
-require __DIR__ . '/admin-auth.php';
+require_once __DIR__ . '/lib.php';
+require_once __DIR__ . '/dropbox.php';
+require_once __DIR__ . '/admin-auth.php';
 header('Content-Type: application/json');
 function out($a, $code = 200) { http_response_code($code); echo json_encode($a); exit; }
 if (!admin_ok()) out(['error' => 'Please sign in again.'], 401);

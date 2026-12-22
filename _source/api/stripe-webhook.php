@@ -1,8 +1,8 @@
 <?php
 // Stripe calls this once a couple has paid. It marks the order paid and emails the couple
 // their reference and private order page. Set up in Stripe: see README, "Stripe webhook".
-require __DIR__ . '/lib.php';
-require __DIR__ . '/dropbox.php';
+require_once __DIR__ . '/lib.php';
+require_once __DIR__ . '/dropbox.php';
 
 function done($code, $msg = '') { http_response_code($code); echo $msg; exit; }
 
@@ -58,6 +58,7 @@ $o['paid_at'] = date('c');
 $o['amount'] = $amount;
 $o['stripe_session'] = $s['id'] ?? '';
 if (empty($o['token'])) $o['token'] = bin2hex(random_bytes(16));
+ensure_slug($o);
 if (!isset($o['footage'])) $o['footage'] = [];
 // Make the order's films folder in Dropbox now, ready for the finished edit.
 if (dbx_ready()) {

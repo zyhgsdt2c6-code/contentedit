@@ -17,6 +17,9 @@ Adam Chetter's wedding content editing brand: couples' content-creator clips edi
 - `api/dropbox-connect.php` links Dropbox once (app key/secret in tce-private.php; refresh token saved in `tce-orders/.dropbox.json`).
 - Dropbox's paid-plan sharing limit is 1 TB a day across the whole account; going over pauses all of Adam's Dropbox links for 24 hours. Move to Bunny if volume grows.
 
+## Couples' addresses
+- Each couple has one address, their first names: contentedit.co.uk/megan-kyle (`slug`, made by `ensure_slug()` in lib.php when paid or added; if taken: kyle-megan, megan-and-kyle, megankyle, megan-kyle-2). `.htaccess` sends any path that isn't a real file or folder to `api/couple.php`, which shows the order page until release, then the film page. `RESERVED_SLUGS` keeps site pages out. Adam can change an address on the admin card. Pages send noindex. Older links (`api/order.php?r=&t=`, `api/film.php?r=&t=`) still work.
+
 ## This repository is public
 - Nothing private goes in it: no keys, no Stripe webhook secret, no postal address, no orders.
 - Private settings live on the server in `tce-private.php`, beside `public_html`, and override `api/config.php`:

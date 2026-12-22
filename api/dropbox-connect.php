@@ -2,9 +2,9 @@
 // One-time link between the site and Adam's Dropbox. Opened from the admin page.
 // Dropbox asks Adam to allow it, sends him back here, and the site keeps a refresh token
 // in the orders folder (outside public_html). The page is only for a signed-in admin.
-require __DIR__ . '/lib.php';
-require __DIR__ . '/dropbox.php';
-require __DIR__ . '/admin-auth.php';
+require_once __DIR__ . '/lib.php';
+require_once __DIR__ . '/dropbox.php';
+require_once __DIR__ . '/admin-auth.php';
 admin_required();
 
 $redirect = rtrim($CFG['site_url'], '/') . '/api/dropbox-connect.php';

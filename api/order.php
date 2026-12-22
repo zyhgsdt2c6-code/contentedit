@@ -1,13 +1,15 @@
 <?php
 // A couple's private order page: their reference, and where they send their footage.
 // Opened from the link in their "You're booked in" email. Never indexed by search engines.
-require __DIR__ . '/lib.php';
+require_once __DIR__ . '/lib.php';
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: no-referrer');
 
 $ref = (string)($_GET['r'] ?? $_POST['r'] ?? '');
 $tok = (string)($_GET['t'] ?? $_POST['t'] ?? '');
-$o = order_load($ref);
+$slug = (string)($_GET['s'] ?? '');
+if ($slug !== '') { $o = order_by_slug($slug); if ($o) { $ref = $o['ref']; $tok = $o['token']; } }
+else $o = order_load($ref);
 if (!$o || empty($o['token']) || !hash_equals($o['token'], $tok)) {
     http_response_code(404);
     page('Order not found', '<p>We couldn\'t find that order. Please use the button in your booking email, or reply to it and we\'ll help.</p>');
@@ -30,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !is_spam()) {
             "Reference: {$o['ref']}", "Link: $url", 'Note: ' . ($note ?: 'none'),
             'Links so far: ' . count($o['footage']), 'Order page: ' . order_link($o),
         ], $o['email']);
-        header('Location: /api/order.php?r=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']) . '&sent=1#footage');
+        header('Location: ' . order_link($o) . (strpos(order_link($o), '?') === false ? '?' : '&') . 'sent=1#footage');
         exit;
     }
 }
@@ -52,7 +54,7 @@ foreach ($steps as $i => $s) $stepHtml .= '<li class="' . ($s[1] ? 'done' : '') 
 $body = '<p class="hi">Hi ' . $names . '. This is your private order page, so please keep the link to yourselves.</p>'
   . '<div class="ref"><span>Your reference</span><strong>' . h($o['ref']) . '</strong></div>'
   . '<ol class="steps">' . $stepHtml . '</ol>'
-  . (($o['status'] ?? '') === 'delivered' ? '<p class="watch"><a href="/api/film.php?r=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']) . '">Watch your film</a></p>' : '')
+  . (($o['status'] ?? '') === 'delivered' ? '<p class="watch"><a href="' . h(film_link($o)) . '">Watch your film</a></p>' : '')
   . '<section id="footage"><h2>Send your footage</h2>';
 if ($msg) $body .= '<p class="ok" role="status">' . h($msg) . '</p>';
 if ($err) $body .= '<p class="err" role="alert">' . h($err) . '</p>';

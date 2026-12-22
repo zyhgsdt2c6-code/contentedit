@@ -1,9 +1,9 @@
 <?php
 // The Content Edit admin: every paid order, its footage links, its Dropbox films folder,
 // and a Release button that opens the couple's film page and sends their "Your film is ready" email.
-require __DIR__ . '/lib.php';
-require __DIR__ . '/dropbox.php';
-require __DIR__ . '/admin-auth.php';
+require_once __DIR__ . '/lib.php';
+require_once __DIR__ . '/dropbox.php';
+require_once __DIR__ . '/admin-auth.php';
 
 if (isset($_GET['out'])) { $_SESSION = []; session_destroy(); header('Location: /api/admin.php'); exit; }
 admin_required();
@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $o = order_load((string)($_POST['ref'] ?? ''));
     if (!$o) back('That order could not be found.');
     if (empty($o['token'])) $o['token'] = bin2hex(random_bytes(16));
+    if (ensure_slug($o)) order_save($o);
     $do = (string)($_POST['do'] ?? '');
     $who = $o['ref'] . ', ' . $o['names'][0] . ' and ' . $o['names'][1];
     if ($do === 'folder') {
@@ -32,6 +33,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         [$html, $text] = paid_email($o);
         $sent = send_html_mail($o['email'], "You're booked in: {$o['ref']}", $html, $text);
         back("$who is marked as paid." . ($sent ? " They've been sent their \"You're booked in\" email." : ''));
+    }
+    if ($do === 'slug') {
+        $new = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(field('slug', 60))), '-');
+        if (!slug_free($new, $o['ref'])) back("That address is taken or not allowed. Please try another for $who.");
+        $o['slug'] = $new; order_save($o);
+        back("$who's page is now " . order_link($o));
     }
     if ($do === 'editing') { $o['status'] = 'editing'; order_save($o); back("$who is marked as editing."); }
     if ($do === 'release' || $do === 'resend') {
@@ -72,6 +79,7 @@ function add_order() {
           'payment' => ['paid' => 'Paid another way', 'free' => 'No charge', 'unpaid' => 'Not paid yet'][$pay] ?? 'Paid another way',
           'amount' => $amount !== '' ? '£' . ltrim($amount, '£') : '', 'note' => $note, 'token' => bin2hex(random_bytes(16)), 'footage' => []];
     if ($paid) $o['paid_at'] = date('c');
+    ensure_slug($o);
     if ($paid && dbx_ready()) { $f = dbx_order_folder($o); if (dbx_make_folder($f)) $o['dropbox_folder'] = $f; }
     order_save($o);
     $sent = false;
@@ -93,6 +101,7 @@ foreach (glob($CFG['orders_dir'] . '/TCE-*.json') ?: [] as $p) {
     $o = json_decode(file_get_contents($p), true);
     if (!$o) continue;
     if (!$all && ($o['status'] ?? '') === 'awaiting payment' && empty($o['source'])) continue;
+    if (($o['status'] ?? '') !== 'awaiting payment' && ensure_slug($o)) order_save($o);
     $orders[] = $o;
 }
 usort($orders, fn($a, $b) => strcmp($b['created'] ?? $b['ref'], $a['created'] ?? $a['ref']));
@@ -171,10 +180,9 @@ foreach ($orders as $o) {
         if (in_array($st, ['paid', 'footage sent'], true)) $btns .= $form('editing', 'Mark as editing', $films ? 'line' : '');
         if (!$hasFolder) $btns .= $form('folder', 'Make Dropbox folder', 'line');
         if ($st === 'delivered') {
-            $btns .= '<a class="btn" target="_blank" href="' . h(film_link($o)) . '">Open film page</a>' . $form('resend', 'Send film email again', 'line');
+            $btns .= $form('resend', 'Send film email again', 'line');
             if (!empty($o['change_request'])) $btns .= $form('reopen', 'Open the change box again', 'line');
         }
-        $btns .= '<a class="btn line" target="_blank" href="' . h(order_link($o)) . '">Open order page</a>';
     }
     $btns .= $form('remove', 'Remove order', 'ghost', 'Remove this order from the list? Its Dropbox folder and films stay in Dropbox.');
 
@@ -183,6 +191,11 @@ foreach ($orders as $o) {
       . '<ol class="steps">' . $steps . '</ol><p class="next">' . h(($st !== 'delivered' && $st !== 'awaiting payment' && $films) ? 'Next: watch the film through, then press Release.' : ($NEXT[$st] ?? '')) . '</p>'
       . '<dl class="facts">' . $factHtml . '</dl>'
       . (!empty($o['note']) ? '<p class="note">' . h($o['note']) . '</p>' : '')
+      . (!empty($o['slug']) ? '<div class="links"><div><span>Couple\'s page</span><code>' . h(order_link($o)) . '</code>'
+          . '<button type="button" class="btn line copy" data-copy="' . h(order_link($o)) . '">Copy</button><a class="btn line" target="_blank" href="' . h(order_link($o)) . '">Open</a></div>'
+          . '<p class="hint">' . ($st === 'delivered' ? 'Shows their film page.' : 'Shows their order page now, and their film page once you release it.') . '</p>'
+          . '<form method="post" class="slugform"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="ref" value="' . h($o['ref']) . '">'
+          . '<label>Change the address: contentedit.co.uk/<input name="slug" value="' . h($o['slug']) . '" pattern="[a-z0-9-]{3,60}" required></label><button class="btn line" name="do" value="slug">Save address</button></form></div>' : '')
       . ($st !== 'awaiting payment' ? '<div class="two"><section><h3>Footage from the couple</h3>' . $foot . '</section><section><h3>Films for the couple</h3>' . $filmHtml . '</section></div>' : '')
       . (!empty($o['delivered_at']) ? '<p class="dates">Released ' . h(uk_date(strtotime($o['delivered_at']))) . ' · Downloads until ' . h(uk_date(download_until($o))) . ' · Changes until ' . h(uk_date(changes_until($o))) . '</p>' : '')
       . (!empty($o['change_request']) ? '<div class="change"><b>Change request, ' . h(uk_date(strtotime($o['change_request']['at']))) . '</b>' . nl2br(h($o['change_request']['text'])) . '</div>' : '')
@@ -213,6 +226,7 @@ function up(ref,file,bar){
     return next();
   });
 }
+document.querySelectorAll(".copy").forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-copy");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600);},function(){prompt("Copy this link:",t);});});});
 document.querySelectorAll(".drop").forEach(function(d){
   var input=d.querySelector("input"),bars=d.querySelector(".bars"),ref=d.getAttribute("data-ref");
   function run(files){

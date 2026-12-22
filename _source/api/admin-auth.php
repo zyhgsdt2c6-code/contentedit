@@ -91,6 +91,9 @@ h3{font:700 18px/1.2 Oswald,Impact,sans-serif;text-transform:uppercase;letter-sp
 .bar b{display:block;height:10px;border-radius:999px;background:#EEE;margin-top:4px;overflow:hidden}.bar b i{display:block;height:100%;width:0;background:#F0177A;transition:width .2s}
 .bar.ok b i{background:#1F9D55}
 .path{margin:10px 0 0;font-size:13px;color:#777;overflow-wrap:anywhere}
+.links{margin:18px 0 0;display:grid;gap:8px;background:#FFF6D6;border-radius:12px;padding:12px 14px}.links .hint{margin:0;font-size:14px;color:#555}
+.slugform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}.slugform label{font-size:14px;color:#555}.slugform input{font:inherit;font-size:14px;padding:7px 9px;border:2px solid #111;border-radius:8px;margin-left:4px;width:200px}.slugform .btn{padding:8px 14px;font-size:14px}.links div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.links span{font-weight:700;min-width:110px}.links small{font-weight:400;color:#666}.links code{flex:1 1 280px;background:#fff;border:2px solid #111;border-radius:8px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}.links .btn{padding:9px 16px;font-size:14px}
 .dates{margin:16px 0 0;font-weight:700;font-size:15px}
 .change{background:#FFF0F7;border-left:5px solid #F0177A;border-radius:8px;padding:12px 16px;margin-top:16px}.change b{display:block;margin-bottom:4px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:18px;border-top:2px solid #EEE7D6;align-items:center}.btns form{margin:0}

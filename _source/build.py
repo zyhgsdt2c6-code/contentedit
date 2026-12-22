@@ -424,8 +424,10 @@ def main():
         "# The source and notes for this site are in the repository, not for visitors.\nRedirectMatch 404 ^/(_source|CLAUDE\\.md|README\\.md|\\.git|\\.gitignore)(/|$)\n"
         "RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\n"
         "RewriteRule ^(.+)/$ /$1 [L,R=301]\n"
+        "# Couples' addresses, e.g. /megan-kyle: anything that isn't a real file or folder goes to api/couple.php\n"
+        "RewriteCond %{REQUEST_FILENAME} !-f\nRewriteCond %{REQUEST_FILENAME} !-d\nRewriteCond %{REQUEST_FILENAME}.html !-f\nRewriteRule ^([a-z0-9][a-z0-9-]{2,59})$ /api/couple.php?s=$1 [L,QSA]\n"
         "ErrorDocument 404 /404.html\n"
-        "<IfModule mod_headers.c>\n  <If \"%{REQUEST_URI} =~ m#^/film/#\">\n    Header set X-Robots-Tag \"noindex, nofollow\"\n  </If>\n"
+        "<IfModule mod_headers.c>\n  <If \"%{REQUEST_URI} =~ m#^/(film|order)/#\">\n    Header set X-Robots-Tag \"noindex, nofollow\"\n  </If>\n"
         "  <FilesMatch \"\\.(css|js|svg|png|jpg|webp|avif|woff2)$\">\n    Header set Cache-Control \"public, max-age=31536000, immutable\"\n  </FilesMatch>\n</IfModule>\n"
         "DirectorySlash Off\nRewriteCond %{REQUEST_FILENAME}/index.html -f\nRewriteRule ^(.*)$ /$1/index.html [L]\n")
     open(os.path.join(OUT, "favicon.svg"), "w").write(

@@ -2,28 +2,30 @@
 // The couple's private film page (design: "Private film page" on the canvas).
 // Lists every film in their Dropbox folder with its length and size, plays it here and downloads it.
 // Films play straight from Dropbox through 4-hour links, so the real Dropbox address is never shown.
-require __DIR__ . '/lib.php';
-require __DIR__ . '/dropbox.php';
+require_once __DIR__ . '/lib.php';
+require_once __DIR__ . '/dropbox.php';
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: no-referrer');
 
 $ref = (string)($_GET['r'] ?? $_POST['r'] ?? '');
 $tok = (string)($_GET['t'] ?? $_POST['t'] ?? '');
-$o = order_load($ref);
+$slug = (string)($_GET['s'] ?? '');
+if ($slug !== '') { $o = order_by_slug($slug); if ($o) { $ref = $o['ref']; $tok = $o['token']; } }
+else $o = order_load($ref);
 if (!$o || empty($o['token']) || !hash_equals($o['token'], $tok)) {
     http_response_code(404);
     film_page('Film not found', '', '<p>We couldn\'t find that film. Please use the button in your email, or reply to it and we\'ll help.</p>');
     exit;
 }
 if (($o['status'] ?? '') !== 'delivered' || empty($o['delivered_at'])) {
-    header('Location: /api/order.php?r=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']));
+    header('Location: ' . order_link($o));
     exit;
 }
 
 $names = $o['names'][0] . ' and ' . $o['names'][1];
 $until = download_until($o);
 $chUntil = changes_until($o);
-$self = '/api/film.php?r=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']);
+$self = film_link($o) . (strpos(film_link($o), '?') === false ? '?' : '&') . 'x=1';
 
 // The one round of changes.
 $note = '';

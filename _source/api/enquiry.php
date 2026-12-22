@@ -1,6 +1,6 @@
 <?php
 // Creator enquiry and contact forms: emailed to Adam, with the sender as the reply-to address.
-require __DIR__ . '/lib.php';
+require_once __DIR__ . '/lib.php';
 only_post();
 $form = field('form', 20) === 'creator' ? 'creator' : 'contact';
 $back = $form === 'creator' ? '/for-creators' : '/questions';
