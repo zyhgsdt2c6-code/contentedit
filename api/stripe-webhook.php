@@ -32,7 +32,7 @@ $type = $event['type'] ?? '';
 if (!in_array($type, ['checkout.session.completed', 'checkout.session.async_payment_succeeded'], true)) done(200, 'Ignored');
 
 $s = $event['data']['object'] ?? [];
-if (($s['payment_status'] ?? '') !== 'paid') done(200, 'Not paid yet');
+if (!in_array($s['payment_status'] ?? '', ['paid', 'no_payment_required'], true)) done(200, 'Not paid yet');
 
 $ref = (string)($s['client_reference_id'] ?? '');
 // The same Stripe account takes The Guest Gallery, Guest Voices and My Life Story payments: only act on ours.
