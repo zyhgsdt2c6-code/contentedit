@@ -8,5 +8,6 @@ if (!$o || ($o['status'] ?? '') === 'awaiting payment' && empty($o['source'])) {
     if (is_file($nf)) readfile($nf); else echo 'Not found';
     exit;
 }
-if (($o['status'] ?? '') === 'delivered' && !empty($o['delivered_at'])) require __DIR__ . '/film.php';
-else require __DIR__ . '/order.php';
+// /<names> is always the viewing page; /<names>/footage is where they send their footage.
+if (($_GET['p'] ?? '') === 'footage') require __DIR__ . '/order.php';
+else require __DIR__ . '/film.php';

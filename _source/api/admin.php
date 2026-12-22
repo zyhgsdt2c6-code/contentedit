@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $new = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(field('slug', 60))), '-');
         if (!slug_free($new, $o['ref'])) back("That address is taken or not allowed. Please try another for $who.");
         $o['slug'] = $new; order_save($o);
-        back("$who's page is now " . order_link($o));
+        back("$who's viewing page is now " . film_link($o));
     }
     if ($do === 'editing') { $o['status'] = 'editing'; order_save($o); back("$who is marked as editing."); }
     if ($do === 'release' || $do === 'resend') {
@@ -191,9 +191,11 @@ foreach ($orders as $o) {
       . '<ol class="steps">' . $steps . '</ol><p class="next">' . h(($st !== 'delivered' && $st !== 'awaiting payment' && $films) ? 'Next: watch the film through, then press Release.' : ($NEXT[$st] ?? '')) . '</p>'
       . '<dl class="facts">' . $factHtml . '</dl>'
       . (!empty($o['note']) ? '<p class="note">' . h($o['note']) . '</p>' : '')
-      . (!empty($o['slug']) ? '<div class="links"><div><span>Couple\'s page</span><code>' . h(order_link($o)) . '</code>'
+      . (!empty($o['slug']) ? '<div class="links"><div><span>Viewing page</span><code>' . h(film_link($o)) . '</code>'
+          . '<button type="button" class="btn line copy" data-copy="' . h(film_link($o)) . '">Copy</button><a class="btn line" target="_blank" href="' . h(film_link($o)) . '">Open</a></div>'
+          . '<div><span>Footage page</span><code>' . h(order_link($o)) . '</code>'
           . '<button type="button" class="btn line copy" data-copy="' . h(order_link($o)) . '">Copy</button><a class="btn line" target="_blank" href="' . h(order_link($o)) . '">Open</a></div>'
-          . '<p class="hint">' . ($st === 'delivered' ? 'Shows their film page.' : 'Shows their order page now, and their film page once you release it.') . '</p>'
+          . '<p class="hint">' . ($st === 'delivered' ? 'The viewing page shows their films.' : 'The viewing page says the film is being edited until you release it. The footage page is where they send their footage link.') . '</p>'
           . '<form method="post" class="slugform"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="ref" value="' . h($o['ref']) . '">'
           . '<label>Change the address: contentedit.co.uk/<input name="slug" value="' . h($o['slug']) . '" pattern="[a-z0-9-]{3,60}" required></label><button class="btn line" name="do" value="slug">Save address</button></form></div>' : '')
       . ($st !== 'awaiting payment' ? '<div class="two"><section><h3>Footage from the couple</h3>' . $foot . '</section><section><h3>Films for the couple</h3>' . $filmHtml . '</section></div>' : '')

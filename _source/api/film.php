@@ -18,7 +18,22 @@ if (!$o || empty($o['token']) || !hash_equals($o['token'], $tok)) {
     exit;
 }
 if (($o['status'] ?? '') !== 'delivered' || empty($o['delivered_at'])) {
-    header('Location: ' . order_link($o));
+    // Before release: the same viewing page, saying where things are, with the way to send footage.
+    $st = $o['status'] ?? 'paid';
+    $done = [true, !empty($o['footage']) || in_array($st, ['footage sent', 'editing'], true), $st === 'editing', false];
+    $steps = '';
+    foreach (['Booked', 'Footage in', 'Editing', 'Your film'] as $i => $l) $steps .= '<li class="' . ($done[$i] ? 'done' : '') . '"><b>' . ($done[$i] ? '✓' : $i + 1) . '</b>' . $l . '</li>';
+    $lead = $st === 'editing' ? 'We\'re editing your film now. We\'ll email you the moment it\'s ready to watch here.'
+        : ($done[1] ? 'We have your footage. Your film will be ready to watch on this page in under a week.'
+        : 'Your film will play on this page once it\'s ready. First, we need your footage.');
+    $body = '<div class="still soon"><span>Your film will play here</span></div>'
+      . '<div class="cols"><div class="main"><h1>' . h($o['names'][0] . ' and ' . $o['names'][1]) . '</h1><p class="lead">' . h($lead) . '</p>'
+      . '<ol class="steps">' . $steps . '</ol>'
+      . '<p class="soonbtn"><a class="dl" href="' . h(order_link($o)) . '">' . ($done[1] ? 'Add more footage' : 'Send us your footage') . '</a></p></div>'
+      . '<dl class="dates"><div><dt>Your reference</dt><dd>' . h($o['ref']) . '</dd></div><div><dt>Keep this page</dt><dd style="font-size:17px;font-weight:400">Your film appears at this same address.</dd></div></dl></div>';
+    $art = is_file(__DIR__ . '/film-art.svg') ? file_get_contents(__DIR__ . '/film-art.svg') : '';
+    $body .= '<div class="art">' . $art . '</div><p class="foot">This page is private to you. Any questions? Write to <a href="mailto:' . h($CFG['to_email']) . '">' . h($CFG['to_email']) . '</a> with reference ' . h($o['ref']) . '.</p>';
+    film_page('Your wedding film', $o['names'][0] . ' and ' . $o['names'][1], $body);
     exit;
 }
 
@@ -162,6 +177,12 @@ textarea{width:100%;font:inherit;padding:15px 16px;border:2px solid #FFF;backgro
 blockquote{margin:16px 0 0;padding:16px 20px;border-left:4px solid #F0177A;background:#1E1E1C}
 .hp{position:absolute;left:-9999px}
 .art{margin-top:56px;display:flex;justify-content:center}
+.soon{background:linear-gradient(135deg,#F0177A,#2D4BFF)}.soon span{font:700 clamp(22px,3vw,34px) Oswald,Impact,sans-serif;text-transform:uppercase;color:#fff}
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.steps li{font:700 16px/1.2 Oswald,Impact,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:10px;color:#999}
+.steps b{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #666;display:grid;place-items:center;font-size:16px}
+.steps .done{color:#FFFCF5}.steps .done b{background:#F0177A;border-color:#F0177A;color:#fff}
+.soonbtn{margin:34px 0 0}
 .foot{margin:48px 0 0;font-size:15px;color:#D0D0D0}
 </style></head><body><header><a class="logo" href="/">The Content <i>Edit</i></a><span>Private film page</span></header><main>' . $body . '</main>'
       . '<script>

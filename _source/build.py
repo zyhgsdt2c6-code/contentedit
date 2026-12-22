@@ -425,7 +425,7 @@ def main():
         "RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\n"
         "RewriteRule ^(.+)/$ /$1 [L,R=301]\n"
         "# Couples' addresses, e.g. /megan-kyle: anything that isn't a real file or folder goes to api/couple.php\n"
-        "RewriteCond %{REQUEST_FILENAME} !-f\nRewriteCond %{REQUEST_FILENAME} !-d\nRewriteCond %{REQUEST_FILENAME}.html !-f\nRewriteRule ^([a-z0-9][a-z0-9-]{2,59})$ /api/couple.php?s=$1 [L,QSA]\n"
+        "RewriteCond %{REQUEST_FILENAME} !-f\nRewriteCond %{REQUEST_FILENAME} !-d\nRewriteCond %{REQUEST_FILENAME}.html !-f\nRewriteRule ^([a-z0-9][a-z0-9-]{2,59})$ /api/couple.php?s=$1 [L,QSA]\nRewriteRule ^([a-z0-9][a-z0-9-]{2,59})/footage$ /api/couple.php?s=$1&p=footage [L,QSA]\n"
         "ErrorDocument 404 /404.html\n"
         "<IfModule mod_headers.c>\n  <If \"%{REQUEST_URI} =~ m#^/(film|order)/#\">\n    Header set X-Robots-Tag \"noindex, nofollow\"\n  </If>\n"
         "  <FilesMatch \"\\.(css|js|svg|png|jpg|webp|avif|woff2)$\">\n    Header set Cache-Control \"public, max-age=31536000, immutable\"\n  </FilesMatch>\n</IfModule>\n"

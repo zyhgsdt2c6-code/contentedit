@@ -94,7 +94,7 @@ function order_by_slug($slug) {
 
 function order_link($o) {
     global $CFG;
-    if (!empty($o['slug'])) return rtrim($CFG['site_url'], '/') . '/' . $o['slug'];
+    if (!empty($o['slug'])) return rtrim($CFG['site_url'], '/') . '/' . $o['slug'] . '/footage';
     return rtrim($CFG['site_url'], '/') . '/api/order.php?r=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']);
 }
 
