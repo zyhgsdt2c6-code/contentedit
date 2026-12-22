@@ -32,5 +32,7 @@ send_mail($CFG['to_email'], "New booking started: $ref, $n1 and $n2", [
 
 $link = $CFG['stripe_payment_link'];
 $sep = strpos($link, '?') === false ? '?' : '&';
-header('Location: ' . $link . $sep . 'client_reference_id=' . rawurlencode($ref) . '&prefilled_email=' . rawurlencode($email));
+// A creator's code doubles as a Stripe promotion code: Stripe applies it if one exists with that name.
+$promo = $code !== '' && preg_match('/^[A-Z0-9_-]{3,40}$/', $code) ? '&prefilled_promo_code=' . rawurlencode($code) : '';
+header('Location: ' . $link . $sep . 'client_reference_id=' . rawurlencode($ref) . '&prefilled_email=' . rawurlencode($email) . $promo);
 exit;
