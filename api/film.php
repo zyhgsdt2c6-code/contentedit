@@ -79,7 +79,6 @@ if ($gone) {
     $body .= '<video id="player" class="player" controls playsinline preload="metadata" src="' . h($first['url']) . '#t=0.1"></video>'
       . '<p class="now">Now playing: <b id="nowname">' . h(film_label($o, $first)) . '</b></p>'
       . '<div class="cols"><div class="main"><h1>' . h($names) . '</h1>'
-      . '<p class="lead">' . (count($films) > 1 ? 'Your wedding films are ready.' : 'Your wedding film is ready.') . ' We hope you enjoy watching together.</p>'
       . '<h2>' . (count($films) > 1 ? 'Your ' . count($films) . ' films' : 'Your film') . '</h2><ul class="films">';
     $total = 0;
     foreach ($films as $i => $f) {
@@ -121,6 +120,7 @@ film_page('Your wedding film', $names, $body);
 
 function film_page($title, $names, $body) {
     echo '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      . ($names ? '<meta name="description" content="' . h($names) . '\'s wedding film, made from the day\'s content clips and edited into one film to watch and keep."><meta property="og:title" content="' . h($names) . ' · Wedding film"><meta property="og:description" content="' . h($names) . '\'s wedding film, made from the day\'s content clips and edited into one film to watch and keep."><meta property="og:image" content="https://contentedit.co.uk/assets/og-image.png"><meta property="og:site_name" content="The Content Edit">' : '')
       . '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ($names ? ' · ' . h($names) : '') . ' · The Content Edit</title><link rel="icon" href="/favicon.svg">'
       . '<style>
 @font-face{font-family:Oswald;font-weight:700;font-display:swap;src:url(/assets/fonts/oswald-latin-700-normal.woff2) format("woff2")}
