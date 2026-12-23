@@ -42,7 +42,7 @@ Adam Chetter's wedding content editing brand: couples' content-creator clips edi
 - Logo B, The Cut: supplied outlined SVGs only (`_source/logos`, inlined by `tools/pages.py`); never retype the logo as text. Stacked logo in the header and footer; the horizontal one has EDIT sitting slightly low, so it waits for the designer.
 - Palette (exact): petrol #153541, ocean #285566, coral #E28B72, glacier #AFDCE1, sand #E7D2B6, paper #F5F3EF. Coral is for buttons (petrol text), the full stop and the 3px cut line, never text on paper.
 - Fonts (self-hosted): Archivo Black for big headlines, Archivo 400 to 800 for text and headings, IBM Plex Mono for small labels.
-- Headlines end with a coral full stop. Buttons are coral with petrol text, 2px corners. Photo spaces are labelled placeholders until Adam has permission-cleared stills: never generated photos or invented reviews.
+- Headlines end with a coral full stop. Buttons are coral with petrol text, 2px corners. Photo spaces hold generated black-and-white placeholder images (`_source/images/ph-*.jpg`, made in Canva 23 Dec 2026, each tagged "Placeholder image") until Adam has permission-cleared stills. Never invented reviews.
 - Sitemap: / , /the-edit, /how-it-works, /watch, /pricing, /questions (FAQs), /for-creators, /order, /contact, /guides, /terms, /privacy. /book and /examples redirect to /order and /watch.
 - Facts stay as the site had them (Adam, 23 Dec 2026): £149, under a week, 6 months, one round of small changes. The brief's 4 weeks, 12 months and years-and-weddings counts are not used.
 - Design pages are written by `_source/tools/pages.py`: edit that, run it, then `publish.sh`. The canvas page "Website" has copies.

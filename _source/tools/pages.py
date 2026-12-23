@@ -70,7 +70,9 @@ a{{color:{PETROL}}}a:hover{{color:{OCEAN}}}
 .pagehead a{{color:{PAPER}}}
 .pagehead .cut{{width:120px;margin-top:32px}}
 .photo{{position:relative;background:#2A3C43;color:{GLACIER};display:flex;align-items:flex-end;padding:18px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.04em;line-height:1.5;overflow:hidden}}
-.split{{position:absolute;left:0;right:0;height:3px;background:{CORAL}}}
+.split{{position:absolute;left:0;right:0;height:3px;background:{CORAL};z-index:1}}
+.phtag{{position:absolute;left:12px;top:12px;z-index:2;background:rgba(21,53,65,0.82);color:{PAPER};font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;padding:5px 8px;line-height:1.3}}
+.ph{{position:relative;overflow:hidden}}.ph img{{display:block;width:100%;height:100%;object-fit:cover}}
 .facts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:20px}}
 .fact{{display:flex;flex-direction:column;gap:14px;background:{PAPER};padding:28px 24px 30px;border-bottom:3px solid {CORAL}}}.fact i{{display:flex;align-items:center;justify-content:center;width:64px;height:64px;background:{PETROL}}}.fact b{{display:block;font-weight:800;font-size:24px;line-height:1.15;letter-spacing:-0.01em}}.fact span{{display:block;font-size:16px;line-height:1.5}}
 .steps{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:40px 32px}}
@@ -200,10 +202,17 @@ def head_band(eyebrow, h1, lead):
             f'<h1 class="display">{h1}</h1><p class="lead">{lead}</p><span class="cut" aria-hidden="true"></span></div></section>')
 
 
-def photo(label, ratio="16 / 9", split="58%", extra=""):
-    """A slot for a real, permission-cleared wedding still. The coral line is the brand's editing cut."""
-    return (f'<div class="photo" data-picture-slot style="aspect-ratio: {ratio}; width: 100%; {extra}">'
-            f'<span class="split" aria-hidden="true" style="top: {split}"></span><span style="position: relative">{label}</span></div>')
+PH = "https://contentedit.co.uk/assets/ph-"   # placeholder images (generated, black and white) until Adam has real stills
+TAG = '<span class="phtag">Placeholder image</span>'
+
+
+def photo(label, ratio="16 / 9", split="58%", extra="", img=None):
+    """A wedding still. Until real, permission-cleared photos arrive, a labelled placeholder image fills it.
+    The coral line is the brand's editing cut."""
+    pic = (f'<img src="{PH}{img}.jpg" alt="Placeholder image: {label}" loading="lazy" '
+           f'style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">' + TAG) if img else f'<span style="position: relative">{label}</span>'
+    return (f'<div class="photo" data-picture-slot style="aspect-ratio: {ratio}; width: 100%; {extra}">{pic}'
+            f'<span class="split" aria-hidden="true" style="top: {split}"></span></div>')
 
 
 PLUS = (f'<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 V19 M3 11 H19" stroke="{PETROL}" '
@@ -215,22 +224,24 @@ INCLUDED = ["One main wedding film from your clips", "Vows and speeches, with th
 
 
 def transformation():
-    """Portrait clips on the left, one widescreen film on the right, joined by the coral cut."""
-    clips = "".join(f'<div style="aspect-ratio: 9 / 16; background: {c}; flex: 1 1 0"></div>' for c in [OCEAN, "#2A3C43", OCEAN])
+    """Portrait clips on the left, one widescreen film on the right (a portrait clip kept whole between black sides), joined by the coral cut."""
+    clips = "".join(f'<div class="ph" style="aspect-ratio: 9 / 16; flex: 1 1 0"><img src="{PH}{k}.jpg" alt="Placeholder image: a portrait phone clip" loading="lazy"></div>'
+                    for k in ("confetti", "speech", "rings"))
     return (f'<div style="display: grid; grid-template-columns: minmax(0, 0.8fr) 48px minmax(0, 1.6fr); gap: 16px; align-items: center">'
-            f'<figure style="margin: 0"><div style="display: flex; gap: 8px">{clips}</div>'
+            f'<figure style="margin: 0"><div class="ph" style="display: flex; gap: 8px; overflow: visible">{clips}</div>'
             f'<figcaption class="eyebrow" style="margin-top: 14px">Before · separate clips</figcaption></figure>'
             f'<span class="cut" aria-hidden="true"></span>'
-            f'<figure style="margin: 0"><div style="aspect-ratio: 16 / 9; background: #0E242C; display: flex; align-items: center; justify-content: center">'
-            f'<div style="height: 100%; aspect-ratio: 9 / 16; background: {OCEAN}"></div></div>'
+            f'<figure style="margin: 0"><div class="ph" style="aspect-ratio: 16 / 9; background: #000000; display: flex; justify-content: center">'
+            f'<img src="{PH}speech.jpg" alt="Placeholder image: a portrait clip inside the widescreen film" loading="lazy" style="width: auto; height: 100%; aspect-ratio: 9 / 16">{TAG}</div>'
             f'<figcaption class="eyebrow" style="margin-top: 14px">After · one film, portrait clips kept whole</figcaption></figure></div>')
 
 
-def film_slot(label):
-    return (f'<div style="aspect-ratio: 16 / 9; background: #0E242C; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; padding: 24px; text-align: center">'
+def film_slot(label, img="first-dance"):
+    return (f'<div class="ph" style="aspect-ratio: 16 / 9; background: #0E242C">'
+            f'<img src="{PH}{img}.jpg" alt="Placeholder image: {label}" loading="lazy" style="position: absolute; inset: 0; opacity: 0.85">{TAG}'
+            f'<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center">'
             f'<span style="width: 76px; height: 76px; border-radius: 50%; background: {CORAL}; display: flex; align-items: center; justify-content: center">'
-            f'<svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2 L22 14 L3 26 Z" fill="{PETROL}"></path></svg></span>'
-            f'<span class="mono" style="color: {GLACIER}">{label}</span></div>')
+            f'<svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2 L22 14 L3 26 Z" fill="{PETROL}"></path></svg></span></div></div>')
 
 
 FACT_ICONS = {
@@ -286,7 +297,7 @@ def home():
     <p class="lead">We turn the clips captured by your wedding content creator into a complete film you can watch together.</p>
     <div class="btns" style="margin-top: 6px"><a class="btn" href="Order.dc.html">Order your film</a><a class="btn btn-line" href="Watch.dc.html">See an example</a></div>
   </div>
-  {photo("Wedding still · add a permission-cleared black-and-white photo", "4 / 5", "62%", "max-width: 520px; justify-self: end")}
+  {photo("a couple outside their venue after the ceremony", "4 / 5", "62%", "max-width: 520px; justify-self: end", "hero")}
 </div></section>
 
 <section aria-labelledby="what-title" class="band-s"><div class="wrap">
@@ -320,7 +331,7 @@ def home():
     <p class="lead" style="margin-top: 22px">No more opening one file after another. Sit down with your partner or family and watch the whole day, in the order it happened.</p>
     <div class="btns" style="margin-top: 32px"><a class="btn" href="Watch.dc.html">Watch the films</a></div>
   </div>
-  {film_slot("[Example film · add footage cleared for marketing]")}
+  {film_slot("a first dance from an example film")}
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -342,7 +353,7 @@ def home():
 </div></section>
 
 <section class="band"><div class="wrap two">
-  {photo("The editor at work · add a photo", "4 / 3", "48%")}
+  {photo("editing a wedding film", "4 / 3", "48%", "", "editor")}
   <div>
     <p class="eyebrow">Who edits your film</p>
     <h2 class="h2" style="margin-top: 16px">Edited by an experienced wedding filmmaker<span class="dot">.</span></h2>
@@ -436,7 +447,7 @@ def how():
 # ---------------------------------------------------------------- Watch
 
 def watch():
-    figs = "".join(f'<figure style="margin: 0">{film_slot(f"[Example film {i} · add footage cleared for marketing]")}'
+    figs = "".join(f'<figure style="margin: 0">{film_slot(f"example film {i}", ("first-dance", "hero")[i - 1])}'
                    f'<figcaption style="margin-top: 14px"><b>[First names] · [Venue]</b><span class="muted" style="display: block; font-size: 15px">'
                    f'Clips by [content creator, credited with their permission]</span></figcaption></figure>' for i in (1, 2))
     body = (head_band("Watch the films", "Before and after<span class=\"dot\">.</span>",
@@ -622,7 +633,7 @@ def film():
                    f'<div class="btns"><a class="btn btn-line" href="#" style="min-height: 44px; padding: 8px 18px">Play</a><a class="btn" href="#" style="min-height: 44px; padding: 8px 18px">Download</a></div></li>'
                    for t, m in [("Wedding film", "48:12 · 3.0 GB · MP4"), ("Couple film", "06:40 · 0.6 GB · MP4")])
     body = f"""<section class="dark band-s"><div class="wrap">
-  {film_slot("Now playing · Wedding film")}
+  {film_slot("the wedding film playing")}
 </div></section>
 <section class="band-s"><div class="wrap two" style="align-items: start">
   <div><p class="eyebrow">Your wedding film</p><h1 class="display" style="margin-top: 12px">Sophie and Tom<span class="dot">.</span></h1>

@@ -110,6 +110,7 @@ def convert(name):
     for k, v in LINKS.items():
         body = body.replace(f'href="{k}"', f'href="{v}"')
     body = body.replace("[YOUR PRICE]", PRICE)
+    body = body.replace("https://contentedit.co.uk/assets/", "/assets/")  # placeholder images: absolute in the canvas, local on the site
     # forms: where each goes once the back end exists (see README)
     return style, body.strip()
 
@@ -329,6 +330,7 @@ def main():
     fbody = re.sub(r"<helmet>.*?</helmet>", "", re.search(r"<x-dc>(.*?)</x-dc>", raw, re.S).group(1), flags=re.S)
     for k, v in LINKS.items():
         fbody = fbody.replace(f'href="{k}"', f'href="{v}"')
+    fbody = fbody.replace("https://contentedit.co.uk/assets/", "/assets/")
     os.makedirs(os.path.join(OUT, "film", "example"), exist_ok=True)
     open(os.path.join(OUT, "film", "example", "index.html"), "w").write(
         head("/film/example", "Your wedding film | The Content Edit", "Your private film page.", fstyle, [], index=False) + "\n" + fbody + "\n</body>\n</html>\n")
