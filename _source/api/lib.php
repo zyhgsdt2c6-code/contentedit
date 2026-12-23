@@ -88,7 +88,7 @@ function order_save($o) {
 
 // Each couple's address is their first names, e.g. contentedit.co.uk/megan-kyle (like Film Premiere's).
 // Site pages and folders are never used; if taken: kyle-megan, megan-and-kyle, megankyle, then a number.
-const RESERVED_SLUGS = ['book', 'booking', 'examples', 'questions', 'how-it-works', 'for-creators', 'guides', 'terms', 'privacy',
+const RESERVED_SLUGS = ['book', 'booking', 'examples', 'questions', 'order', 'watch', 'pricing', 'the-edit', 'contact', 'logos', 'how-it-works', 'for-creators', 'guides', 'terms', 'privacy',
     'thanks', 'film', 'order', 'api', 'assets', 'admin', 'sitemap', 'robots', 'llms', 'favicon', 'index', '404', 'about', 'contact'];
 
 function slug_part($s) {
@@ -164,31 +164,31 @@ function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function email_html($preheader, $title, $inner) {
     global $CFG;
     $site = rtrim($CFG['site_url'], '/');
-    $T = "font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;";
-    $B = "font-family:Jost,Helvetica,Arial,sans-serif;";
+    $T = "font-family:'Archivo Black',Archivo,'Arial Black',Arial,sans-serif;font-weight:900;letter-spacing:-.02em;";
+    $B = "font-family:Archivo,Helvetica,Arial,sans-serif;";
     return '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       . '<meta name="color-scheme" content="light only"><title>' . h($title) . '</title>'
-      . '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"></head>'
-      . '<body style="margin:0;padding:0;background:#F5E9E5">'
+      . '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&family=Archivo+Black&display=swap" rel="stylesheet"></head>'
+      . '<body style="margin:0;padding:0;background:#F5F3EF">'
       . '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' . h($preheader) . '</div>'
-      . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5E9E5"><tr><td align="center" style="padding:32px 12px">'
-      . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FBF7F2;border:1px solid #E6D6CF;border-radius:14px;overflow:hidden">'
-      . '<tr><td style="padding:36px 32px 28px;border-bottom:1px solid #E6D6CF" align="center">'
-      . '<a href="' . h($site) . '" style="text-decoration:none"><img src="' . h($site) . '/assets/email-logo.png" width="260" alt="The Content Edit" style="display:block;width:260px;max-width:100%;height:auto;border:0"></a>'
-      . '<h1 style="' . $T . 'color:#2E2624;font-size:36px;line-height:1.15;margin:26px 0 0">' . h($title) . '</h1>'
+      . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F3EF"><tr><td align="center" style="padding:32px 12px">'
+      . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border-top:6px solid #153541">'
+      . '<tr><td style="padding:32px 36px 26px;border-bottom:3px solid #E28B72" align="left">'
+      . '<a href="' . h($site) . '" style="text-decoration:none"><img src="' . h($site) . '/assets/email-logo.png" width="150" alt="The Content Edit" style="display:block;width:150px;height:auto;border:0"></a>'
+      . '<h1 style="' . $T . 'color:#153541;font-size:34px;line-height:1.05;margin:26px 0 0">' . h($title) . '</h1>'
       . '</td></tr>'
-      . '<tr><td style="padding:30px 36px 12px;' . $B . 'font-size:16px;line-height:1.7;color:#2E2624">' . $inner . '</td></tr>'
-      . '<tr><td style="background:#2E2624;padding:24px 28px;' . $B . 'font-size:13px;line-height:1.7;color:#EBD5CF" align="center">'
-      . '<span style="' . $T . 'color:#FBF7F2;font-size:20px">The Content <i>Edit</i></span><br>'
-      . 'Wedding content, edited into one film<br><a href="' . h($site) . '" style="color:#FBF7F2">' . h(preg_replace('#^https?://#', '', $site)) . '</a>'
+      . '<tr><td style="padding:30px 36px 12px;' . $B . 'font-size:16px;line-height:1.7;color:#153541">' . $inner . '</td></tr>'
+      . '<tr><td style="background:#153541;padding:24px 28px;' . $B . 'font-size:13px;line-height:1.7;color:#AFDCE1" align="center">'
+      . '<span style="' . $T . 'color:#F5F3EF;font-size:18px">THE CONTENT EDIT<span style="color:#E28B72">.</span></span><br>Made to be watched, not scrolled.<br>'
+      . '<a href="' . h($site) . '" style="color:#F5F3EF">' . h(preg_replace('#^https?://#', '', $site)) . '</a>'
       . '</td></tr></table>'
-      . '<p style="' . $B . 'font-size:12px;color:#6B5E58;margin:16px 0 0">The Content Edit is run by Northern Education Videos Limited, company 13932342.</p>'
+      . '<p style="' . $B . 'font-size:12px;color:#285566;margin:16px 0 0">The Content Edit is run by Northern Education Videos Limited, company 13932342.</p>'
       . '</td></tr></table></body></html>';
 }
 
 function email_button($url, $label) {
-    return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0"><tr><td style="background:#2E2624;border-radius:999px">'
-      . '<a href="' . h($url) . '" style="display:inline-block;padding:15px 32px;font-family:Jost,Helvetica,Arial,sans-serif;font-weight:500;text-transform:uppercase;font-size:14px;letter-spacing:.12em;color:#FBF7F2;text-decoration:none">' . h($label) . '</a>'
+    return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0"><tr><td style="background:#E28B72;border-radius:2px">'
+      . '<a href="' . h($url) . '" style="display:inline-block;padding:15px 30px;font-family:Archivo,Helvetica,Arial,sans-serif;font-weight:700;font-size:16px;color:#153541;text-decoration:none">' . h($label) . '</a>'
       . '</td></tr></table>';
 }
 
@@ -208,7 +208,7 @@ function send_html_mail($to, $subject, $html, $text, $reply_to = '') {
 function paid_email($o) {
     $first = h($o['names'][0]) . ' and ' . h($o['names'][1]);
     $ref = h($o['ref']); $link = order_link($o); $m = $o['transfer'];
-    $T = "font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;";
+    $T = "font-family:'Archivo Black',Archivo,'Arial Black',Arial,sans-serif;font-weight:900;letter-spacing:-.02em;";
     if ($m === 'usb') {
         $how = 'Please post your USB stick to the address on your order page. Put a note inside with your reference, ' . $ref . '.';
         $btn = 'See the postal address';
@@ -221,15 +221,15 @@ function paid_email($o) {
     }
     $inner = '<p style="margin:0 0 16px">Hi ' . $first . ',</p>'
       . '<p style="margin:0 0 16px">Thank you for booking your edit. Your payment has come through, so you\'re all booked in.</p>'
-      . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px"><tr><td style="background:#F5E9E5;border-radius:12px;padding:16px 18px" align="center">'
-      . '<span style="font-family:Jost,Helvetica,Arial,sans-serif;color:#6B5E58;font-size:12px;letter-spacing:.24em;text-transform:uppercase">Your reference</span><br>'
-      . '<span style="' . $T . 'color:#2E2624;font-size:34px;letter-spacing:.04em">' . $ref . '</span></td></tr></table>'
-      . '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#2E2624">Next, your footage</h2>'
+      . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px"><tr><td style="background:#153541;padding:16px 18px" align="center">'
+      . '<span style="font-family:Archivo,Helvetica,Arial,sans-serif;color:#AFDCE1;font-size:12px;letter-spacing:.24em;text-transform:uppercase">Your reference</span><br>'
+      . '<span style="' . $T . 'color:#F5F3EF;font-size:34px;letter-spacing:.02em">' . $ref . '</span></td></tr></table>'
+      . '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#153541">Next, your footage</h2>'
       . '<p style="margin:0">' . $how . '</p>'
       . email_button($link, $btn)
-      . '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#2E2624">What to send</h2>'
+      . '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#153541">What to send</h2>'
       . '<p style="margin:0 0 16px">Every original clip your creator filmed, including the full vows and speeches if you have them. There\'s no need to sort or rename anything.</p>'
-      . '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#2E2624">What happens then</h2>'
+      . '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#153541">What happens then</h2>'
       . '<p style="margin:0 0 16px">We check everything has come through, then edit it all into one film in the order the day happened. Once we have the full footage, your film is with you in under a week.</p>'
       . '<p style="margin:0 0 16px">Is there a moment from the day you\'d most like us to get right? Just reply to this email and tell us.</p>'
       . '<p style="margin:0 0 22px">Speak soon,<br><strong>The Content Edit</strong></p>'
@@ -259,16 +259,16 @@ function ready_email($o, $count, $note = '', $done = []) {
     $done = array_values(array_filter(array_map(function ($k) { return FILM_DONE[$k] ?? null; }, (array)$done)));
     $note = trim($note);
     $first = h($o['names'][0]) . ' and ' . h($o['names'][1]);
-    $T = "font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;";
+    $T = "font-family:'Archivo Black',Archivo,'Arial Black',Arial,sans-serif;font-weight:900;letter-spacing:-.02em;";
     $films = $count > 1 ? "Your $count films are" : 'Your film is';
     $link = film_link($o); $dl = uk_date(download_until($o)); $ch = uk_date(changes_until($o));
     $inner = '<p style="margin:0 0 16px">Hi ' . $first . ',</p>'
       . '<p style="margin:0 0 16px">' . $films . ' ready to watch. Every clip from your day is now in one place, in the order it happened.</p>'
-      . ($note !== '' ? '<p style="margin:0 0 16px;padding:14px 18px;background:#F5E9E5;border-radius:10px">' . nl2br(h($note)) . '</p>' : '')
-      . ($done ? '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#2E2624">What we did</h2><table role="presentation" style="margin:0 0 18px;border-collapse:collapse">' . implode('', array_map(function ($d) { return '<tr><td style="padding:3px 10px 3px 0;vertical-align:top;color:#A06D61;font-weight:500">&#10003;</td><td style="padding:3px 0">' . h($d) . '</td></tr>'; }, $done)) . '</table>' : '')
+      . ($note !== '' ? '<p style="margin:0 0 16px;padding:14px 18px;background:#F5F3EF;border-left:4px solid #E28B72">' . nl2br(h($note)) . '</p>' : '')
+      . ($done ? '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#153541">What we did</h2><table role="presentation" style="margin:0 0 18px;border-collapse:collapse">' . implode('', array_map(function ($d) { return '<tr><td style="padding:3px 10px 3px 0;vertical-align:top;color:#E28B72;font-weight:500">&#10003;</td><td style="padding:3px 0">' . h($d) . '</td></tr>'; }, $done)) . '</table>' : '')
       . '<p style="margin:0 0 16px">Find a free evening, get comfortable on the sofa and press play together.</p>'
       . email_button($link, $count > 1 ? 'Watch your films' : 'Watch your film')
-      . '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#2E2624">Keep a copy</h2>'
+      . '<h2 style="' . $T . 'font-size:26px;line-height:1.2;margin:0 0 8px;color:#153541">Keep a copy</h2>'
       . '<p style="margin:0 0 16px">We store your files for 6 months. You can download ' . ($count > 1 ? 'every film' : 'your film') . ' from the same page until <strong>' . $dl . '</strong>, so please save a copy somewhere safe before then.</p>'
       . '<p style="margin:0 0 16px">Once you\'ve watched it, which moment did you enjoy seeing again most? Just reply and tell us.</p>'
       . '<p style="margin:0 0 22px">Enjoy the film,<br><strong>The Content Edit</strong></p>';

@@ -21,21 +21,29 @@ TIKTOK = os.environ.get("TIKTOK", "")
 DESC = ("Wedding film editing for couples across the UK. The Content Edit edits wedding content creator "
         "footage into one film in under a week.")
 
-LINKS = {"Home.dc.html#examples": "/examples", "FAQ.dc.html#contact": "/questions#contact", "Home.dc.html": "/",
-         "HowItWorks.dc.html": "/how-it-works", "Book.dc.html": "/book", "Creators.dc.html": "/for-creators",
-         "FAQ.dc.html": "/questions", "Terms.dc.html": "/terms", "Privacy.dc.html": "/privacy"}
+LINKS = {"Home.dc.html": "/", "Edit.dc.html": "/the-edit", "HowItWorks.dc.html": "/how-it-works", "Watch.dc.html": "/watch",
+         "Pricing.dc.html": "/pricing", "FAQ.dc.html": "/questions", "Creators.dc.html": "/for-creators", "Order.dc.html": "/order",
+         "Contact.dc.html": "/contact", "Terms.dc.html": "/terms", "Privacy.dc.html": "/privacy"}
 
 PAGES = {  # source file -> (path, title, description, extra schema kinds)
     "Home": ("/", "Wedding Content Edited Into One Film | The Content Edit",
-             "We edit your wedding content creator's phone clips into one film you can watch together, with vows and speeches. Under a week, UK-wide.", ["service"]),
+             "We edit your wedding content creator's clips into one film you can watch together, with vows and speeches. Under a week, UK-wide.", ["service"]),
+    "Edit": ("/the-edit", "What's in Your Wedding Film Edit | The Content Edit",
+             "One main wedding film from your content creator's clips: vows and speeches with their sound, portrait clips kept whole, MP4 download.", []),
     "HowItWorks": ("/how-it-works", "How We Edit Your Wedding Footage | The Content Edit",
-                   "Book, send your original clips by link or USB, and get one wedding film in under a week. Vows, speeches and one round of changes included.", []),
-    "Book": ("/book", "Book Your Wedding Film Edit | The Content Edit",
-             "Book your wedding film edit. Add your names and date, pay, then send your footage. Any wedding date.", ["service"]),
+                   "Order, send your original clips by link or USB, and get one wedding film in under a week. Vows, speeches and one round of changes included.", []),
+    "Watch": ("/watch", "Wedding Film Examples, Before and After | The Content Edit",
+              "See phone clips from a wedding content creator turned into one wedding film, before and after.", []),
+    "Pricing": ("/pricing", "Wedding Film Edit Price | The Content Edit",
+                "One fixed price for your wedding film edit, paid when you order. Vows and speeches, MP4 download and one round of changes included.", ["service"]),
+    "FAQ": ("/questions", "Wedding Film Editing FAQs | The Content Edit",
+            "Turnaround, formats, missing files, refunds, changes and downloads: answers before you order your wedding film edit.", ["faq"]),
     "Creators": ("/for-creators", "Editing for Wedding Content Creators | The Content Edit",
                  "Refer your couples for a fee, or sell a full wedding film under your own name. We edit; you keep your clients.", []),
-    "FAQ": ("/questions", "Wedding Film Editing Questions | The Content Edit",
-            "Turnaround, formats, missing files, refunds, changes and downloads: answers before you book your wedding film edit.", ["faq"]),
+    "Order": ("/order", "Order Your Wedding Film Edit | The Content Edit",
+              "Order your wedding film edit. Add your names and date, pay, then send your footage. Any wedding date.", ["service"]),
+    "Contact": ("/contact", "Contact The Content Edit",
+                "Questions about your wedding film edit or an order? Send us a message.", []),
 }
 
 
@@ -87,7 +95,7 @@ def convert(name):
     body = re.sub(r'onChange="\{\{ (\w+) \}\}"', lambda m: NAMES.get(m.group(1), ""), body)
     body = body.replace('placeholder="TCE-"', 'placeholder="TCE-" name="order_ref"')
     body = re.sub(r'\s(?:onChange|onClick|onSubmit)="\{\{[^}]*\}\}"', "", body)
-    kind = {"Book": "book", "Creators": "creator", "FAQ": "contact"}.get(name)
+    kind = {"Order": "book", "Creators": "creator", "Contact": "contact"}.get(name)
     if kind:
         action = "/api/book.php" if kind == "book" else "/api/enquiry.php"
         hp = ('<input type="hidden" name="form" value="%s"><div aria-hidden="true" style="position: absolute; left: -9999px">'
@@ -131,7 +139,7 @@ def service():
          "description": "We edit the original footage from your wedding content creator into one 16:9 MP4 film, "
                         "with vows and speeches, in under a week from complete footage."}
     if not PRICE.startswith("["):
-        s["offers"] = {"@type": "Offer", "price": re.sub(r"[^\d.]", "", PRICE), "priceCurrency": "GBP", "url": DOMAIN + "/book"}
+        s["offers"] = {"@type": "Offer", "price": re.sub(r"[^\d.]", "", PRICE), "priceCurrency": "GBP", "url": DOMAIN + "/order"}
     return s
 
 
@@ -154,15 +162,13 @@ def crumbs(path, title):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
 
 
-FONT_FILES = [("Cormorant Garamond", 500, "normal", "cormorant-garamond-latin-500-normal"),
-              ("Cormorant Garamond", 600, "normal", "cormorant-garamond-latin-600-normal"),
-              ("Cormorant Garamond", 500, "italic", "cormorant-garamond-latin-500-italic"),
-              ("Cormorant Garamond", 600, "italic", "cormorant-garamond-latin-600-italic"),
-              ("Jost", 300, "normal", "jost-latin-300-normal"), ("Jost", 400, "normal", "jost-latin-400-normal"),
-              ("Jost", 500, "normal", "jost-latin-500-normal")]
+FONT_FILES = [("Archivo", 400, "normal", "archivo-latin-400-normal"), ("Archivo", 500, "normal", "archivo-latin-500-normal"),
+              ("Archivo", 700, "normal", "archivo-latin-700-normal"), ("Archivo", 800, "normal", "archivo-latin-800-normal"),
+              ("Archivo Black", 400, "normal", "archivo-black-latin-400-normal"),
+              ("IBM Plex Mono", 400, "normal", "ibm-plex-mono-latin-400-normal"), ("IBM Plex Mono", 500, "normal", "ibm-plex-mono-latin-500-normal")]
 FONT_SRC = os.path.join(HERE, "fonts")
-FONTS = ('<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
-         '<link rel="preload" href="/assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>')
+FONTS = ('<link rel="preload" href="/assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
+         '<link rel="preload" href="/assets/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>')
 FONT_CSS = "".join("@font-face{font-family:'%s';font-style:%s;font-weight:%d;font-display:swap;src:url(/assets/fonts/%s.woff2) format('woff2')}" % (f[0], f[2], f[1], f[3]) for f in FONT_FILES)
 
 
@@ -173,7 +179,7 @@ def head(path, title, desc, style, schemas, index=True, crumb_name=None):
              f'<title>{html.escape(title)}</title>', f'<meta name="description" content="{html.escape(desc)}">',
              f'<link rel="canonical" href="{url}">' if index else "",
              '<meta name="robots" content="index, follow, max-image-preview:large">' if index else '<meta name="robots" content="noindex, nofollow">',
-             '<meta name="theme-color" content="#FBF7F2">', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+             '<meta name="theme-color" content="#F5F3EF">', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
              '<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">',
              '<meta property="og:site_name" content="The Content Edit">', '<meta property="og:locale" content="en_GB">',
              '<meta property="og:type" content="website">', f'<meta property="og:title" content="{html.escape(title)}">',
@@ -185,7 +191,7 @@ def head(path, title, desc, style, schemas, index=True, crumb_name=None):
         c = crumbs(path, crumb_name or title.split(" | ")[0])
         for sch in [org(), website()] + schemas + ([c] if c else []):
             lines.append('<script type="application/ld+json">' + json.dumps(sch, ensure_ascii=False) + "</script>")
-    lines += ["<style>", FONT_CSS, style, ".skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#2E2624;color:#FBF7F2;padding:10px 18px;border-radius:999px;font-family:Jost,sans-serif}", "</style>",
+    lines += ["<style>", FONT_CSS, style, ".skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#E28B72;color:#153541;padding:12px 18px;border-radius:2px;font-family:Archivo,Arial,sans-serif;font-weight:700}", "</style>",
               "</head>", "<body>", '<a class="skip" href="#main">Skip to the content</a>']
     return "\n".join(l for l in lines if l)
 
@@ -254,7 +260,7 @@ GUIDES = [
                                 "Copy the files, check they open on another computer, and put a note inside with your order reference."]),
       ("Before you send", ["Send the original files your creator gave you, not copies saved from social media.",
                            "Include the full vows and speeches if you have them. They are the heart of the film."])],
-     "/book", "Book your edit"),
+     "/order", "Order your film"),
 ]
 
 
@@ -289,26 +295,12 @@ def main():
     wrap_open, blobs, header, footer = frame_parts(built["Home"])
     style = styles["Home"]
 
-    # Examples
-    ex_start = built["Home"].index('<section id="examples"')
-    ex = built["Home"][ex_start:built["Home"].index("</section>", ex_start) + 10].replace(' id="examples"', "")
-    ex_body = (wrap_open + "\n" + hero(blobs, header, "Before and after",
-               "Phone clips from a wedding content creator, and the same wedding as one film. These examples come from real UK couples who agreed to share them.",
-               "Real weddings") + ex +
-               band("#FFFCF5", "#111111", h2("What changes in the edit") +
-                    '<p style="margin: 0 0 16px">The clips go into the order they were filmed, with the start and end of each one tidied. '
-                    'Portrait clips keep their framing between black sides, so nothing is cropped. Vows and speeches play in full, with their original sound.</p>'
-                    '<p style="margin: 0"><a class="btn" href="/book">Book your edit</a></p>') + footer + "\n</div>")
-    write("/examples", head("/examples", "Wedding Film Examples, Before and After | The Content Edit",
-                            "See phone clips from a wedding content creator turned into one wedding film. Real before-and-after examples from UK couples.",
-                            style, [], crumb_name="Examples") + "\n" + ex_body + "\n</body>\n</html>\n")
-
     # Guides
     cards = ""
     for slug, title, lead, sections, href, cta in GUIDES:
         write("/guides/" + slug, head("/guides/" + slug, title + " | The Content Edit", lead, style, [article_schema(slug, title, lead)], crumb_name=title)
               + "\n" + guide_page(blobs, header, footer, wrap_open, slug, title, lead, sections, href, cta) + "\n</body>\n</html>\n")
-        cards += (f'<a href="/guides/{slug}" style="display: block; text-decoration: none; border-top: 1px solid #E6D6CF; padding: 26px 0 32px">'
+        cards += (f'<a href="/guides/{slug}" style="display: block; text-decoration: none; border-top: 3px solid #E28B72; padding: 26px 0 32px">'
                   f'<span class="serif" style="display: block; font-size: 32px; line-height: 1.15">{title}</span><span class="muted" style="display: block; margin-top: 10px">{lead}</span></a>')
     write("/guides", head("/guides", "Wedding Video Guides | The Content Edit",
                           "Practical guides for couples with wedding content creator footage: keeping it safe, sending it and turning it into a film.", style, [], crumb_name="Guides")
@@ -341,24 +333,10 @@ def main():
     open(os.path.join(OUT, "film", "example", "index.html"), "w").write(
         head("/film/example", "Your wedding film | The Content Edit", "Your private film page.", fstyle, [], index=False) + "\n" + fbody + "\n</body>\n</html>\n")
 
-    # Links between the new pages: Examples and Guides in every footer
-    for root, _, files in os.walk(OUT):
-        for f in files:
-            if f.endswith(".html"):
-                p = os.path.join(root, f)
-                s = open(p).read()
-                if '<nav aria-label="Footer"' in s and 'href="/guides" style="color: #FFFFFF"' not in s:
-                    s = s.replace('<a href="/terms" style="color: #FFFFFF">Terms</a>',
-                                  '<a href="/examples" style="color: #FFFFFF">Examples</a>\n        <a href="/guides" style="color: #FFFFFF">Guides</a>\n'
-                                  '        <a href="/for-creators" style="color: #FFFFFF">For creators</a>\n        <a href="/terms" style="color: #FFFFFF">Terms</a>', 1)
-                    s = s.replace('<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 10px 28px;',
-                                  '<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 4px 28px; line-height: 44px;', 1)
-                open(p, "w").write(s)
-
     # Thank-you and booking pages (kept out of search)
     for path, title, lead in [("/thanks", "Thank you", "Your message is with us. We'll reply by email as soon as we can."),
                               ("/booking/confirmed", "Payment received", "Thank you. We've emailed your order reference and how to send your footage. If it hasn't arrived within the hour, check your junk folder or contact us."),
-                              ("/booking/cancelled", "Payment not taken", 'Nothing has been charged. Your details are saved, so you can <a href="/book">try again</a> whenever you are ready.')]:
+                              ("/booking/cancelled", "Payment not taken", 'Nothing has been charged. Your details are saved, so you can <a href="/order">try again</a> whenever you are ready.')]:
         write(path, head(path, title + " | The Content Edit", lead, style, [], index=False) + "\n" + wrap_open + "\n" + hero(blobs, header, title, lead) + footer + "\n</div>\n</body>\n</html>\n")
 
     # Fonts, images and the form handlers
@@ -378,22 +356,22 @@ def main():
     # Forms: show a message sent back by the handler, and fill a creator's referral code from ?ref=
     FORM_JS = ("<script>(function(){var q=new URLSearchParams(location.search),e=q.get('error'),f=document.querySelector('form');"
                "if(e&&f){var d=document.createElement('p');d.setAttribute('role','alert');d.textContent=e;"
-               "d.style.cssText='margin:0 0 20px;padding:14px 18px;border-radius:14px;background:#F5E9E5;color:#2E2624;border:1px solid #C9A196;font-weight:500';f.prepend(d);}"
+               "d.style.cssText='margin:0 0 20px;padding:14px 18px;border-radius:14px;background:#FFFFFF;color:#153541;border-left:4px solid #E28B72;font-weight:700';f.prepend(d);}"
                "var r=q.get('ref'),c=document.getElementById('refcode');if(r&&c){c.value=r.toUpperCase();try{localStorage.setItem('tce-ref',c.value)}catch(x){}}"
                "else if(c){try{var s=localStorage.getItem('tce-ref');if(s)c.value=s}catch(x){}}})();</script>")
-    for path in ("/book", "/for-creators", "/questions"):
+    for path in ("/order", "/for-creators", "/contact"):
         fp = os.path.join(OUT, path.strip("/"), "index.html")
         txt = open(fp).read()
         open(fp, "w").write(txt.replace("</body>", FORM_JS + "\n</body>"))
     # A creator's link to any page (?ref=CODE) is remembered for the booking form
     REF_JS = "<script>(function(){var r=new URLSearchParams(location.search).get('ref');if(r){try{localStorage.setItem('tce-ref',r.toUpperCase())}catch(x){}}})();</script>"
-    for path in ("/", "/how-it-works", "/examples"):
+    for path in ("/", "/the-edit", "/how-it-works", "/watch", "/pricing"):
         fp = os.path.join(OUT, path.strip("/"), "index.html") if path != "/" else os.path.join(OUT, "index.html")
         txt = open(fp).read()
         open(fp, "w").write(txt.replace("</body>", REF_JS + "\n</body>"))
 
     # robots, sitemap, llms.txt, headers, favicon
-    public = ["/", "/how-it-works", "/examples", "/book", "/for-creators", "/questions", "/guides"] + ["/guides/" + g[0] for g in GUIDES] + ["/terms", "/privacy"]
+    public = ["/", "/the-edit", "/how-it-works", "/watch", "/pricing", "/questions", "/for-creators", "/order", "/contact", "/guides"] + ["/guides/" + g[0] for g in GUIDES] + ["/terms", "/privacy"]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{DOMAIN}{p}</loc><lastmod>{TODAY}</lastmod></url>\n" for p in public) + "</urlset>\n")
@@ -410,13 +388,14 @@ def main():
         "- Included: one main film, vows and speeches with their original sound, a 16:9 MP4 to download, with files stored for 6 months, one round of small changes\n"
         "- Portrait clips are kept between black sides, never cropped\n- Footage: sent by WeTransfer or Dropbox link, or posted on a USB stick\n"
         "- Full refund if the footage can't be used\n- Run by Northern Education Videos Limited\n\n## Pages\n\n"
-        + "".join(f"- [{t}]({DOMAIN}{p})\n" for p, t in [("/", "Home"), ("/how-it-works", "How it works"), ("/examples", "Examples"),
-                                                      ("/questions", "Questions"), ("/for-creators", "For wedding content creators"), ("/book", "Book")]))
+        + "".join(f"- [{t}]({DOMAIN}{p})\n" for p, t in [("/", "Home"), ("/the-edit", "The Edit"), ("/how-it-works", "How it works"), ("/watch", "Watch the films"), ("/pricing", "Pricing"),
+                                                      ("/questions", "FAQs"), ("/for-creators", "For wedding content creators"), ("/order", "Order your film"), ("/contact", "Contact")]))
     open(os.path.join(OUT, ".htaccess"), "w").write(
         "# Apache (Hostinger): HTTPS, clean addresses, private film pages kept out of search\n"
         "# The source and notes for this site are in the repository, not for visitors.\nRedirectMatch 404 ^/(_source|CLAUDE\\.md|README\\.md|\\.git|\\.gitignore)(/|$)\n"
         "RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\n"
         "RewriteRule ^(.+)/$ /$1 [L,R=301]\n"
+        "# Old addresses from before the December 2026 rebrand\nRewriteRule ^book$ /order [L,R=301]\nRewriteRule ^examples$ /watch [L,R=301]\n"
         "# Couples' addresses, e.g. /megan-kyle: anything that isn't a real file or folder goes to api/couple.php\n"
         "RewriteCond %{REQUEST_FILENAME} !-f\nRewriteCond %{REQUEST_FILENAME} !-d\nRewriteCond %{REQUEST_FILENAME}.html !-f\nRewriteRule ^([a-z0-9][a-z0-9-]{2,59})$ /api/couple.php?s=$1 [L,QSA]\nRewriteRule ^([a-z0-9][a-z0-9-]{2,59})/footage$ /api/couple.php?s=$1&p=footage [L,QSA]\n"
         "ErrorDocument 404 /404.html\n"
@@ -424,9 +403,8 @@ def main():
         "  <FilesMatch \"\\.(css|js|svg|png|jpg|webp|avif|woff2)$\">\n    Header set Cache-Control \"public, max-age=31536000, immutable\"\n  </FilesMatch>\n</IfModule>\n"
         "DirectorySlash Off\nRewriteCond %{REQUEST_FILENAME}/index.html -f\nRewriteRule ^(.*)$ /$1/index.html [L]\n")
     open(os.path.join(OUT, "favicon.svg"), "w").write(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#2E2624"/>'
-        '<circle cx="32" cy="32" r="26" fill="none" stroke="#C9A196" stroke-width="1.5"/>'
-        '<text x="32" y="41" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="24" fill="#FBF7F2">CE</text></svg>')
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 40 330 290"><rect x="-45" y="40" width="330" height="290" rx="40" fill="#153541"/>'
+        '<path d="M0 80H150V135H57V153H134V205H57V232H150V286H0Z" fill="#F5F3EF"/><circle cx="200" cy="251" r="35" fill="#E28B72"/></svg>')
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
     print("Built", sum(len(f) for _, _, f in os.walk(OUT)), "files for", DOMAIN)
 

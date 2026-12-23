@@ -3,7 +3,7 @@
 require_once __DIR__ . '/lib.php';
 only_post();
 $form = field('form', 20) === 'creator' ? 'creator' : 'contact';
-$back = $form === 'creator' ? '/for-creators' : '/questions';
+$back = $form === 'creator' ? '/for-creators' : '/contact';
 if (is_spam()) { header('Location: /thanks'); exit; }
 
 $name = field('name', 80); $email = field('email', 120);

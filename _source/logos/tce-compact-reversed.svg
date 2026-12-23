@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 70 649 225" role="img"><title>The Content Edit</title><defs><clipPath id="splice"><path d="M155 78H424V180H155ZM155 186H424V288H155Z"/></clipPath></defs><g fill="#F5F3EF">
+    <path d="M0 80H150V135H57V153H134V205H57V232H150V286H0Z"/>
+    <g clip-path="url(#splice)" fill-rule="evenodd">
+    <path d="M160 80H237C301 80 340 122 340 183C340 244 301 286 237 286H160ZM220 135V231H236C266 231 280 213 280 183C280 153 266 135 236 135Z"/>
+    <path d="M352 80H420V286H352Z"/>
+    </g><path d="M432 80H582V135H537V286H477V135H432Z"/>
+    <circle cx="596" cy="251" r="35" fill="#E28B72"/>
+    </g></svg>

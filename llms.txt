@@ -13,8 +13,11 @@
 ## Pages
 
 - [Home](https://contentedit.co.uk/)
+- [The Edit](https://contentedit.co.uk/the-edit)
 - [How it works](https://contentedit.co.uk/how-it-works)
-- [Examples](https://contentedit.co.uk/examples)
-- [Questions](https://contentedit.co.uk/questions)
+- [Watch the films](https://contentedit.co.uk/watch)
+- [Pricing](https://contentedit.co.uk/pricing)
+- [FAQs](https://contentedit.co.uk/questions)
 - [For wedding content creators](https://contentedit.co.uk/for-creators)
-- [Book](https://contentedit.co.uk/book)
+- [Order your film](https://contentedit.co.uk/order)
+- [Contact](https://contentedit.co.uk/contact)

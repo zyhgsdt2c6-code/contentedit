@@ -5,6 +5,9 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteRule ^(.+)/$ /$1 [L,R=301]
+# Old addresses from before the December 2026 rebrand
+RewriteRule ^book$ /order [L,R=301]
+RewriteRule ^examples$ /watch [L,R=301]
 # Couples' addresses, e.g. /megan-kyle: anything that isn't a real file or folder goes to api/couple.php
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

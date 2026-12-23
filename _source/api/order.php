@@ -82,38 +82,48 @@ function page($title, $body) {
     echo '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       . '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' · The Content Edit</title><link rel="icon" href="/favicon.svg">'
       . '<style>
-@font-face{font-family:"Cormorant Garamond";font-weight:500;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(/assets/fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
-@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(/assets/fonts/jost-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/assets/fonts/jost-latin-500-normal.woff2) format("woff2")}
-*{box-sizing:border-box}body{margin:0;background:#FBF7F2;color:#2E2624;font:400 17px/1.7 Jost,Helvetica,Arial,sans-serif}
-a{color:#2E2624}a:hover{color:#A06D61}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #2E2624;outline-offset:3px}
-header{background:#F5E9E5;border-bottom:1px solid #E6D6CF;padding:22px 20px 48px;text-align:center}
-.logo{display:inline-flex;align-items:center;gap:12px;font:500 26px/1 "Cormorant Garamond",Georgia,serif;color:#2E2624;text-decoration:none}
-.logo i{font-style:italic}
-h1{font:500 clamp(42px,7vw,68px)/1.08 "Cormorant Garamond",Georgia,serif;margin:36px 0 0}
+@font-face{font-family:"Archivo Black";font-display:swap;src:url(/assets/fonts/archivo-black-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:400;font-display:swap;src:url(/assets/fonts/archivo-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:700;font-display:swap;src:url(/assets/fonts/archivo-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:800;font-display:swap;src:url(/assets/fonts/archivo-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(/assets/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+
+*{box-sizing:border-box}body{margin:0;background:#F5F3EF;color:#153541;font:400 17px/1.7 Archivo,Helvetica,Arial,sans-serif}
+a{color:#153541}a:hover{color:#285566}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #153541;outline-offset:3px}
+header{background:#F5E9E5;border-bottom:1px solid #D5DADA;padding:22px 20px 48px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:12px;font:800 26px/1 Archivo,Arial,sans-serif;letter-spacing:-.02em;color:#153541;text-decoration:none}
+.logo i{}
+h1{font:800 clamp(42px,7vw,68px)/1.08 Archivo,Arial,sans-serif;letter-spacing:-.02em;margin:36px 0 0}
 main{max-width:720px;margin:0 auto;padding:40px 22px 64px}
-h2{font:500 clamp(30px,5vw,42px)/1.15 "Cormorant Garamond",Georgia,serif;margin:48px 0 10px}
-h3{font:500 26px/1.2 "Cormorant Garamond",Georgia,serif;margin:36px 0 8px}
+h2{font:800 clamp(30px,5vw,42px)/1.15 Archivo,Arial,sans-serif;letter-spacing:-.02em;margin:48px 0 10px}
+h3{font:800 26px/1.2 Archivo,Arial,sans-serif;letter-spacing:-.02em;margin:36px 0 8px}
 .hi{font-size:18px}
-.ref{margin:24px 0 0;background:#2E2624;color:#FBF7F2;border-radius:14px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.ref span{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#EBD5CF}.ref strong{font:500 34px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.04em}
+.ref{margin:24px 0 0;background:#153541;color:#F5F3EF;border-radius:14px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ref span{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#AFDCE1}.ref strong{font:800 34px/1 Archivo,Arial,sans-serif;letter-spacing:-.02em;letter-spacing:.04em}
 .steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.steps li{display:flex;align-items:center;gap:10px;font-size:15px;color:#6B5E58}
-.steps b{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #CDB9B1;background:#FFFFFF;display:grid;place-items:center;font-weight:500;font-size:14px}
-.steps .done{color:#2E2624}.steps .done b{background:#2E2624;border-color:#2E2624;color:#FBF7F2}
+.steps li{display:flex;align-items:center;gap:10px;font-size:15px;color:#285566}
+.steps b{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #8FA3A9;background:#FFFFFF;display:grid;place-items:center;font-weight:500;font-size:14px}
+.steps .done{color:#153541}.steps .done b{background:#153541;border-color:#153541;color:#F5F3EF}
 label{display:block;margin:20px 0 7px;font-size:15px;font-weight:500}
-input,textarea{width:100%;font:inherit;font-size:17px;padding:14px 16px;border:1px solid #CDB9B1;border-radius:10px;background:#FFFFFF;color:#2E2624}
-input:focus,textarea:focus{border-color:#2E2624;outline:none;box-shadow:0 0 0 3px #EBD5CF}
-button{margin-top:22px;font:500 14px/1.2 Jost,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;background:#2E2624;color:#FBF7F2;border:0;border-radius:999px;padding:17px 34px;min-height:52px;cursor:pointer}
-button:hover{background:#4A3E3B}
-.ok{background:#F5E9E5;border-radius:12px;padding:14px 18px}.err{background:#F5E9E5;border:1px solid #C9A196;border-radius:12px;padding:14px 18px;font-weight:500}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:14px 16px;border:1px solid #8FA3A9;border-radius:10px;background:#FFFFFF;color:#153541}
+input:focus,textarea:focus{border-color:#153541;outline:none;box-shadow:0 0 0 3px #AFDCE1}
+button{margin-top:22px;font:500 14px/1.2 Archivo,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;background:#153541;color:#F5F3EF;border:0;border-radius:2px;padding:17px 34px;min-height:52px;cursor:pointer}
+button:hover{background:#285566}
+.ok{background:#F5E9E5;border-radius:12px;padding:14px 18px}.err{background:#F5E9E5;border:1px solid #E28B72;border-radius:12px;padding:14px 18px;font-weight:500}
 address,.box{font-style:normal;background:#F5E9E5;border-radius:12px;padding:18px 22px;font-weight:500}
-.small{font-size:15px;color:#6B5E58}
+.small{font-size:15px;color:#285566}
 .hp{position:absolute;left:-9999px}
-.links{list-style:none;padding:0;margin:0}.links li{border-top:1px solid #E6D6CF;padding:12px 0}.links a{font-weight:500;word-break:break-all}.links span{display:block;font-size:14px;color:#6B5E58}
-.watch{margin:30px 0 0}.watch a{display:inline-flex;align-items:center;min-height:52px;font:500 14px/1.2 Jost,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;background:#2E2624;color:#FBF7F2;text-decoration:none;border-radius:999px;padding:17px 34px}
-.help{margin-top:48px;padding-top:22px;border-top:1px solid #E6D6CF;font-size:15px;color:#6B5E58}
-</style></head><body><header><a class="logo" href="/" aria-label="The Content Edit"><svg width="40" height="40" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28.5" fill="none" stroke="#A06D61" stroke-width="1.2"/><circle cx="30" cy="30" r="24.5" fill="none" stroke="#A06D61" stroke-width="0.6"/><text x="30" y="37" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="21" fill="#2E2624">CE</text></svg><span>The Content <i>Edit</i></span></a><h1>' . h($title) . '</h1></header><main>' . $body . '</main></body></html>';
+.links{list-style:none;padding:0;margin:0}.links li{border-top:1px solid #D5DADA;padding:12px 0}.links a{font-weight:500;word-break:break-all}.links span{display:block;font-size:14px;color:#285566}
+.watch{margin:30px 0 0}.watch a{display:inline-flex;align-items:center;min-height:52px;font:500 14px/1.2 Archivo,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;background:#153541;color:#F5F3EF;text-decoration:none;border-radius:2px;padding:17px 34px}
+.help{margin-top:48px;padding-top:22px;border-top:1px solid #D5DADA;font-size:15px;color:#285566}
+button,.watch a{background:#E28B72;color:#153541}button:hover,.watch a:hover{background:#153541;color:#F5F3EF}h1{font-family:"Archivo Black",Archivo,Arial,sans-serif;font-weight:400;letter-spacing:-.03em;color:#F5F3EF}header{background:#153541;text-align:left}header .logo svg path,header .logo svg g{fill:#F5F3EF}header .logo svg circle{fill:#E28B72}.ok,.err,address,.box{background:#FFFFFF;border-radius:0;border-left:4px solid #E28B72}
+</style></head><body><header><a class="logo" href="/" aria-label="The Content Edit, home"><svg width="130" style="display:block;height:auto" aria-label="The Content Edit" xmlns="http://www.w3.org/2000/svg" viewBox="-9 -9 649 304" role="img"><title>The Content Edit</title><defs><clipPath id="splice"><path d="M155 78H424V180H155ZM155 186H424V288H155Z"/></clipPath></defs><g fill="#153541"><g transform="scale(0.8146067 0.93)" fill-rule="evenodd"><path transform="translate(0 0)" d="M0 0H64V23H44V72H20V23H0Z"/><path transform="translate(68 0)" d="M0 0H24V25H41V0H65V72H41V48H24V72H0Z"/><path transform="translate(137 0)" d="M0 0H58V21H23V26H52V46H23V51H58V72H0Z"/><path transform="translate(221 0)" d="M68 12 51 28Q46 21 37 21A15 15 0 1 0 37 51Q46 51 51 44L68 60Q55 74 36 74A38 38 0 1 1 36 -2Q55 -2 68 12Z"/><path transform="translate(295 0)" d="M37.5 -2A37.5 38 0 1 1 37.5 74A37.5 38 0 1 1 37.5 -2ZM37.5 21A14.5 15 0 1 0 37.5 51A14.5 15 0 1 0 37.5 21Z"/><path transform="translate(374 0)" d="M0 0H23L45 33V0H68V72H45L23 39V72H0Z"/><path transform="translate(446 0)" d="M0 0H64V23H44V72H20V23H0Z"/><path transform="translate(514 0)" d="M0 0H58V21H23V26H52V46H23V51H58V72H0Z"/><path transform="translate(576 0)" d="M0 0H23L45 33V0H68V72H45L23 39V72H0Z"/><path transform="translate(648 0)" d="M0 0H64V23H44V72H20V23H0Z"/></g></g><g fill="#153541">
+    <path d="M0 80H150V135H57V153H134V205H57V232H150V286H0Z"/>
+    <g clip-path="url(#splice)" fill-rule="evenodd">
+    <path d="M160 80H237C301 80 340 122 340 183C340 244 301 286 237 286H160ZM220 135V231H236C266 231 280 213 280 183C280 153 266 135 236 135Z"/>
+    <path d="M352 80H420V286H352Z"/>
+    </g><path d="M432 80H582V135H537V286H477V135H432Z"/>
+    <circle cx="596" cy="251" r="35" fill="#E28B72"/>
+    </g></svg></a><h1>' . h($title) . '</h1></header><main>' . $body . '</main></body></html>';
 }
