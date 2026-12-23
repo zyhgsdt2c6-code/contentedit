@@ -71,8 +71,8 @@ a{{color:{PETROL}}}a:hover{{color:{OCEAN}}}
 .pagehead .cut{{width:120px;margin-top:32px}}
 .photo{{position:relative;background:#2A3C43;color:{GLACIER};display:flex;align-items:flex-end;padding:18px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.04em;line-height:1.5;overflow:hidden}}
 .split{{position:absolute;left:0;right:0;height:3px;background:{CORAL}}}
-.facts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:28px 32px}}
-.fact{{border-top:3px solid {PETROL};padding-top:16px}}.fact b{{display:block;font-weight:800;font-size:26px;line-height:1.15;letter-spacing:-0.01em}}.fact span{{display:block;margin-top:6px;font-size:16px;line-height:1.5}}
+.facts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:20px}}
+.fact{{display:flex;flex-direction:column;gap:14px;background:{PAPER};padding:28px 24px 30px;border-bottom:3px solid {CORAL}}}.fact i{{display:flex;align-items:center;justify-content:center;width:64px;height:64px;background:{PETROL}}}.fact b{{display:block;font-weight:800;font-size:24px;line-height:1.15;letter-spacing:-0.01em}}.fact span{{display:block;font-size:16px;line-height:1.5}}
 .steps{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:40px 32px}}
 .step{{border-top:3px solid {CORAL};padding-top:18px}}.step .eyebrow{{margin-bottom:10px}}
 .ticks{{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}}
@@ -233,6 +233,23 @@ def film_slot(label):
             f'<span class="mono" style="color: {GLACIER}">{label}</span></div>')
 
 
+FACT_ICONS = {
+    "price": '<path d="M5 17 L17 5 H27 V15 L15 27 Z"></path><circle cx="22" cy="10" r="2"></circle>',
+    "clock": '<circle cx="16" cy="16" r="11"></circle><path d="M16 9 V16 L21 19"></path>',
+    "voice": '<rect x="12" y="4" width="8" height="14" rx="4"></rect><path d="M8 15 a8 8 0 0 0 16 0 M16 23 V28 M11 28 H21"></path>',
+    "film": '<rect x="4" y="6" width="24" height="16"></rect><path d="M16 10 V17 M12.5 13.5 L16 17 L19.5 13.5 M11 27 H21"></path>',
+    "send": '<path d="M16 28 C16 28 7 19 7 12.5 a9 9 0 0 1 18 0 C25 19 16 28 16 28 Z"></path><circle cx="16" cy="12.5" r="3"></circle>',
+}
+FACTS = [("price", "[YOUR PRICE]", "One fixed price, paid when you order"), ("clock", "Under a week", "From your complete footage"),
+         ("voice", "Vows and speeches", "Included, with their original sound"), ("film", "16:9 MP4", "To download, stored for 6 months"),
+         ("send", "UK-wide", "Send by link, or post a USB stick")]
+
+
+def facts_html():
+    return "".join(f'<div class="fact"><i aria-hidden="true"><svg width="34" height="34" viewBox="0 0 32 32"><g fill="none" stroke="{PAPER}" '
+                   f'stroke-width="2.2" stroke-linejoin="round">{FACT_ICONS[k]}</g></svg></i><b>{t}</b><span>{d}</span></div>' for k, t, d in FACTS)
+
+
 # ---------------------------------------------------------------- Home
 
 def home():
@@ -267,12 +284,7 @@ def home():
 <section aria-labelledby="facts-title" class="sand band-s"><div class="wrap">
   <h2 id="facts-title" class="eyebrow">Key facts</h2>
   <p style="margin: 14px 0 40px; max-width: 46em">The Content Edit edits wedding content creator footage into one wedding film, in under a week, for one fixed price of [YOUR PRICE].</p>
-  <div class="facts">
-    <div class="fact"><b>[YOUR PRICE]</b><span>One fixed price, paid when you order</span></div>
-    <div class="fact"><b>Under a week</b><span>From your complete footage</span></div>
-    <div class="fact"><b>Vows and speeches</b><span>Included, with their original sound</span></div>
-    <div class="fact"><b>16:9 MP4</b><span>To download, stored for 6 months</span></div>
-    <div class="fact"><b>UK-wide</b><span>Send by link, or post a USB stick</span></div>
+  <div class="facts">{facts_html()}
   </div>
 </div></section>
 
