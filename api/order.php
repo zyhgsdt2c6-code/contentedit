@@ -1,6 +1,6 @@
 <?php
 // A couple's private order page: their reference, and where they send their footage.
-// Opened from the link in their "You're booked in" email. Never indexed by search engines.
+// Opened from the link in their "Your order is confirmed" email. Never indexed by search engines.
 require_once __DIR__ . '/lib.php';
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: no-referrer');
@@ -46,7 +46,7 @@ foreach (array_reverse($o['footage']) as $f) {
             . '<span>Sent ' . h(date('j M Y, H:i', strtotime($f['added']))) . ($f['note'] ? ' · ' . h($f['note']) : '') . '</span></li>';
 }
 $paid = in_array($o['status'], ['paid', 'footage sent', 'editing', 'delivered'], true);
-$steps = [['Booked and paid', $paid], ['Footage sent', count($o['footage']) > 0 || $o['status'] === 'editing' || $o['status'] === 'delivered'],
+$steps = [['Ordered and paid', $paid], ['Footage sent', count($o['footage']) > 0 || $o['status'] === 'editing' || $o['status'] === 'delivered'],
           ['Editing', in_array($o['status'], ['editing', 'delivered'], true)], ['Film delivered', $o['status'] === 'delivered']];
 $stepHtml = '';
 foreach ($steps as $i => $s) $stepHtml .= '<li class="' . ($s[1] ? 'done' : '') . '"><b>' . ($s[1] ? '✓' : $i + 1) . '</b>' . h($s[0]) . '</li>';

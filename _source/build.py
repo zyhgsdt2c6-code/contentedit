@@ -184,7 +184,7 @@ def head(path, title, desc, style, schemas, index=True, crumb_name=None):
              '<meta property="og:site_name" content="The Content Edit">', '<meta property="og:locale" content="en_GB">',
              '<meta property="og:type" content="website">', f'<meta property="og:title" content="{html.escape(title)}">',
              f'<meta property="og:description" content="{html.escape(desc)}">', f'<meta property="og:url" content="{url}">',
-             f'<meta property="og:image" content="{DOMAIN}/assets/og-image.png">', '<meta property="og:image:alt" content="The Content Edit: from shared clips to a film worth revisiting">', '<meta property="og:image:width" content="1200">',
+             f'<meta property="og:image" content="{DOMAIN}/assets/og-image.png">', '<meta property="og:image:alt" content="The Content Edit: made to be watched, not scrolled">', '<meta property="og:image:width" content="1200">',
              '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">',
              FONTS]
     if index:

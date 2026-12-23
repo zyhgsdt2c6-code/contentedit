@@ -240,6 +240,21 @@ FACT_ICONS = {
     "film": '<rect x="4" y="6" width="24" height="16"></rect><path d="M16 10 V17 M12.5 13.5 L16 17 L19.5 13.5 M11 27 H21"></path>',
     "send": '<path d="M16 28 C16 28 7 19 7 12.5 a9 9 0 0 1 18 0 C25 19 16 28 16 28 Z"></path><circle cx="16" cy="12.5" r="3"></circle>',
 }
+WHAT_ICONS = {
+    "you": '<rect x="9" y="3" width="14" height="26" rx="3"></rect><path d="M16 21 V9 M11.5 13.5 L16 9 L20.5 13.5"></path>',
+    "we": '<path d="M4 16 H28"></path><rect x="4" y="6" width="24" height="20"></rect><path d="M11 6 V26 M21 6 V26"></path>',
+    "get": '<rect x="4" y="7" width="24" height="15"></rect><path d="M14 11.5 V17.5 L19 14.5 Z M11 27 H21"></path>',
+}
+WHAT = [("you", "You send", "The original clips your wedding content creator gave you, by link or on a USB stick."),
+        ("we", "We edit", "We put every clip in the order of the day, tidy each one and build one film."),
+        ("get", "You receive", "One wedding film with your vows and speeches, as an MP4 to download and keep.")]
+
+
+def what_html():
+    return "".join(f'<div class="fact" style="background: #FFFFFF"><i aria-hidden="true"><svg width="34" height="34" viewBox="0 0 32 32"><g fill="none" stroke="{PAPER}" '
+                   f'stroke-width="2.2" stroke-linejoin="round">{WHAT_ICONS[k]}</g></svg></i><b>{t}</b><span>{d}</span></div>' for k, t, d in WHAT)
+
+
 FACTS = [("price", "[YOUR PRICE]", "One fixed price, paid when you order"), ("clock", "Under a week", "From your complete footage"),
          ("voice", "Vows and speeches", "Included, with their original sound"), ("film", "16:9 MP4", "To download, stored for 6 months"),
          ("send", "UK-wide", "Send by link, or post a USB stick")]
@@ -258,7 +273,8 @@ def home():
              ("Step 3", "We edit", "We put every clip in order and build one film, with your vows and speeches."),
              ("Step 4", "Watch together", "Your film arrives in under a week from your complete footage.")]
     sh = "".join(f'<div class="step"><p class="eyebrow">{a}</p><h3 class="h3">{t}</h3><p style="margin: 10px 0 0">{p}</p></div>' for a, t, p in steps)
-    qs = [("Do you film our wedding?", "No. We edit the wedding footage you send to us."),
+    qs = [("What is The Content Edit?", "A UK wedding film editing service. We edit the clips from your wedding content creator into one film."),
+          ("Do you film our wedding?", "No. We edit the wedding footage you send to us."),
           ("Can I send portrait footage?", "Yes. Portrait clips keep their framing, with black at the sides, so nothing is cropped."),
           ("How long does it take?", "Your film arrives in under a week once we have the complete footage."),
           ("My wedding was years ago. Can I still order?", "Yes, as long as you still have the original footage.")]
@@ -273,7 +289,16 @@ def home():
   {photo("Wedding still · add a permission-cleared black-and-white photo", "4 / 5", "62%", "max-width: 520px; justify-self: end")}
 </div></section>
 
-<section class="band"><div class="wrap">
+<section aria-labelledby="what-title" class="band-s"><div class="wrap">
+  <div class="two" style="align-items: start">
+    <div><p class="eyebrow">What we do</p><h2 id="what-title" class="h2" style="margin-top: 16px">What is The Content Edit<span class="dot">?</span></h2></div>
+    <div><p class="lead">The Content Edit is a UK wedding film editing service. We edit the clips from your wedding content creator into one film.</p>
+      <p style="margin: 16px 0 0">We don't film weddings. We work with the footage you already have, so you can watch your whole day together.</p></div>
+  </div>
+  <div class="facts" style="margin-top: 48px">{what_html()}</div>
+</div></section>
+
+<section class="band" style="padding-top: 0"><div class="wrap">
   <div class="two" style="align-items: end">
     <div><p class="eyebrow">The transformation</p><h2 class="h2" style="margin-top: 16px">Hundreds of clips. One film<span class="dot">.</span></h2></div>
     <p class="lead">Your content creator caught the moments as they happened. We put them in order, tidy each one and edit them into a film you sit down to watch.</p>
@@ -488,7 +513,10 @@ def creators():
 
 # ---------------------------------------------------------------- FAQs
 
-QA = [("Do you film our wedding?", "No. We edit the wedding footage you send to us."),
+QA = [("What is The Content Edit?", "The Content Edit is a UK wedding film editing service. We edit the clips from your wedding content creator into one film you can watch together."),
+      ("What do you do?", "You send us the original clips from your wedding day. We put them in order, tidy each one and edit them into one film with your vows and speeches. You download it as an MP4."),
+      ("Who is it for?", "Couples who had a wedding content creator and now have lots of separate clips. It works for recent weddings and older ones."),
+      ("Do you film our wedding?", "No. We edit the wedding footage you send to us."),
       ("My wedding was years ago. Can I still order?", "Yes. You can order after your wedding, as long as you still have the original footage."),
       ("What is wedding content creator footage?", "It's the short phone clips a wedding content creator films through the day, in portrait and landscape. Couples usually get them all as separate files. We edit them into one film."),
       ("Can guests' phone videos go in too?", "Yes, if they're the original files. Send them with your creator's footage and we'll place them in the right part of the day."),

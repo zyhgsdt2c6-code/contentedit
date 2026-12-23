@@ -68,7 +68,7 @@ if (dbx_ready()) {
 order_save($o);
 
 [$html, $text] = paid_email($o);
-$sent = send_html_mail($o['email'], "You're booked in: {$o['ref']}", $html, $text);
+$sent = send_html_mail($o['email'], "Your order is confirmed: {$o['ref']}", $html, $text);
 
 send_mail($CFG['to_email'], "Paid: {$o['ref']}, {$o['names'][0]} and {$o['names'][1]}", [
     "Reference: {$o['ref']}", "Names: {$o['names'][0]} and {$o['names'][1]}", "Email: {$o['email']}",

@@ -31,8 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (dbx_ready()) { $f = dbx_order_folder($o); if (dbx_make_folder($f)) $o['dropbox_folder'] = $f; }
         order_save($o);
         [$html, $text] = paid_email($o);
-        $sent = send_html_mail($o['email'], "You're booked in: {$o['ref']}", $html, $text);
-        back("$who is marked as paid." . ($sent ? " They've been sent their \"You're booked in\" email." : ''));
+        $sent = send_html_mail($o['email'], "Your order is confirmed: {$o['ref']}", $html, $text);
+        back("$who is marked as paid." . ($sent ? " They\'ve been sent their \"Your order is confirmed\" email." : ''));
     }
     if ($do === 'slug') {
         $new = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(field('slug', 60))), '-');
@@ -110,8 +110,8 @@ function add_order() {
     if ($paid && dbx_ready()) { $f = dbx_order_folder($o); if (dbx_make_folder($f)) $o['dropbox_folder'] = $f; }
     order_save($o);
     $sent = false;
-    if ($paid && field('send') === 'yes') { [$html, $text] = paid_email($o); $sent = send_html_mail($email, "You're booked in: $ref", $html, $text); }
-    back("Added $ref for $n1 and $n2." . (!empty($o['dropbox_folder']) ? ' Its Dropbox folder is ready.' : '') . ($sent ? " They've been sent their \"You're booked in\" email." : ''));
+    if ($paid && field('send') === 'yes') { [$html, $text] = paid_email($o); $sent = send_html_mail($email, "Your order is confirmed: $ref", $html, $text); }
+    back("Added $ref for $n1 and $n2." . (!empty($o['dropbox_folder']) ? ' Its Dropbox folder is ready.' : '') . ($sent ? " They\'ve been sent their \"Your order is confirmed\" email." : ''));
 }
 
 function nice_date($d) { $t = strtotime((string)$d); return $t ? date('j M Y', $t) : 'Not given'; }
@@ -150,7 +150,7 @@ $body .= '<details class="addbox"><summary class="btn pink">+ Add an order</summ
   . '<label>Footage by<select name="method"><option value="wetransfer">WeTransfer link</option><option value="dropbox">Dropbox link</option><option value="usb">USB stick by post</option></select></label>'
   . '<label>Payment<select name="pay"><option value="paid">Paid another way</option><option value="free">No charge (test or gift)</option><option value="unpaid">Not paid yet</option></select></label>'
   . '<label>Amount paid (optional)<input name="amount" placeholder="149" maxlength="20"></label><label class="wide">Note (only you see this)<input name="note" maxlength="500"></label>'
-  . '<label class="tick wide"><input type="checkbox" name="send" value="yes" checked> Send them the "You\'re booked in" email with their order page</label>'
+  . '<label class="tick wide"><input type="checkbox" name="send" value="yes" checked> Send them the "Your order is confirmed" email with their order page</label>'
   . '<button class="btn pink wide" type="submit">Add the order</button></form></div></details>';
 
 if ($want !== '' && isset($groups[$want])) $orders = array_values(array_filter($orders, fn($o) => in_array($o['status'] ?? '', $groups[$want][1], true)));

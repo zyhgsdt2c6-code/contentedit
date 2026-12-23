@@ -204,7 +204,7 @@ function send_html_mail($to, $subject, $html, $text, $reply_to = '') {
     return mail_out($to, $subject, $headers, $body);
 }
 
-// The couple's "you're booked in" email, sent once Stripe confirms payment.
+// The couple's "order confirmed" email, sent once Stripe confirms payment.
 function paid_email($o) {
     $first = h($o['names'][0]) . ' and ' . h($o['names'][1]);
     $ref = h($o['ref']); $link = order_link($o); $m = $o['transfer'];
@@ -220,7 +220,7 @@ function paid_email($o) {
         $how_t = "Your content creator will have sent you a link to your clips. Paste that $name link into your order page, and we'll take it from there.";
     }
     $inner = '<p style="margin:0 0 16px">Hi ' . $first . ',</p>'
-      . '<p style="margin:0 0 16px">Thank you for booking your edit. Your payment has come through, so you\'re all booked in.</p>'
+      . '<p style="margin:0 0 16px">Thank you for ordering your film. Your payment has come through, so your order is confirmed.</p>'
       . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px"><tr><td style="background:#153541;padding:16px 18px" align="center">'
       . '<span style="font-family:Archivo,Helvetica,Arial,sans-serif;color:#AFDCE1;font-size:12px;letter-spacing:.24em;text-transform:uppercase">Your reference</span><br>'
       . '<span style="' . $T . 'color:#F5F3EF;font-size:34px;letter-spacing:.02em">' . $ref . '</span></td></tr></table>'
@@ -234,12 +234,12 @@ function paid_email($o) {
       . '<p style="margin:0 0 16px">Is there a moment from the day you\'d most like us to get right? Just reply to this email and tell us.</p>'
       . '<p style="margin:0 0 22px">Speak soon,<br><strong>The Content Edit</strong></p>'
       . '<p style="margin:0 0 20px;font-size:13px;color:#555555">Keep this email. The button opens your private order page, where you can also add a new link if one runs out.</p>';
-    $text = "Hi {$o['names'][0]} and {$o['names'][1]},\n\nThank you for booking your edit. Your payment has come through, so you're all booked in.\n\n"
+    $text = "Hi {$o['names'][0]} and {$o['names'][1]},\n\nThank you for ordering your film. Your payment has come through, so your order is confirmed.\n\n"
       . "Your reference: {$o['ref']}\n\nNEXT, YOUR FOOTAGE\n$how_t\n\nYour order page: $link\n\n"
       . "WHAT TO SEND\nEvery original clip your creator filmed, including the full vows and speeches if you have them. There's no need to sort or rename anything.\n\n"
       . "WHAT HAPPENS THEN\nWe check everything has come through, then edit it all into one film in the order the day happened. Once we have the full footage, your film is with you in under a week.\n\n"
       . "Is there a moment from the day you'd most like us to get right? Just reply to this email and tell us.\n\nSpeak soon,\nThe Content Edit\n";
-    return [email_html("Your reference is {$o['ref']}. Here's how to send your footage.", "You're booked in", $inner), $text];
+    return [email_html("Your reference is {$o['ref']}. Here's how to send your footage.", "Your order is confirmed", $inner), $text];
 }
 
 // The couple's "Your film is ready" email, sent when Adam presses Release in the admin page.
